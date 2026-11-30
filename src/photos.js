@@ -19,7 +19,11 @@ export function meters(la1, lo1, la2, lo2) {
 
 // HTML from the image page (the photographer is often a link) as short plain text
 export function plain(html, max = 80) {
-  return String(html || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  const t = String(html || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
+  if (t.length <= max) return t;
+  // several photographers (a montage): the first ones in full, then "and others"
+  const cut = t.slice(0, max), at = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(';'));
+  return (at > 10 ? cut.slice(0, at) : cut.replace(/\s+\S*$/, '')) + ' ועוד';
 }
 
 // the licence and photographer of one image; null when the licence is not a free one we can credit
@@ -81,7 +85,7 @@ export async function cityPhoto(name) {
 
 const json = (o, status = 200, cache = 'no-store') => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache } });
 async function kept(key, make, ttl) {
-  const c = typeof caches !== 'undefined' ? caches.default : null, req = new Request('https://go.hania360.com/__photo/' + encodeURIComponent(key));
+  const c = typeof caches !== 'undefined' ? caches.default : null, req = new Request('https://go.hania360.com/__photo/v2/' + encodeURIComponent(key));
   if (c) { const hit = await c.match(req); if (hit) return hit.json(); }
   const v = await make();
   if (c) await c.put(req, new Response(JSON.stringify(v), { headers: { 'cache-control': 'public, max-age=' + (v ? ttl : 3 * 86400) } }));

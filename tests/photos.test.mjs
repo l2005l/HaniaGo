@@ -21,6 +21,7 @@ test('credit: only free licences, photographer as plain text', () => {
   assert.equal(creditOf({}), null);
   assert.ok(sharesWord('מזרקת טרווי', 'מזרקת טרווי והפנתיאון'));
   assert.equal(plain('<b>a</b>   b'), 'a b');
+  assert.equal(plain('AlexTref871 , Jebulon , Diliff , Keith Yahl, Thomas Wolf , www.foto-tw.de , Jebulon again and more', 60), 'AlexTref871, Jebulon, Diliff, Keith Yahl, Thomas Wolf ועוד');
 });
 
 test('/api/photos: one photo per place with its credit, the city photo, and bad input refused', async () => {
