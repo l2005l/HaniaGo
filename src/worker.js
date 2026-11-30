@@ -3,6 +3,7 @@ import { DESTLIST, destKey } from './destlist.js';
 import { okEndpoint, vapid, wake, subId, ilNow, dueMessage, cleanTrip, placeOn } from './push.js';
 import { listAlerts, createAlert, deleteAlert, syncEndpoint, runAlerts, takeAlertMessage } from './alerts.js';
 import { destPage, indexPage, sitemap } from './pages.js';
+import { photosApi } from './photos.js';
 // HaniaGo API. Every external data source is optional: without its key the
 // endpoint answers {available:false} and the app falls back to its own estimate.
 const TOPICS = ['תורים', 'עגלה', 'חום', 'מחיר', 'בטיחות', 'גיל', 'אוכל', 'כללי'];
@@ -164,7 +165,7 @@ async function postClick(req, env) {
 }
 
 /* ---- anonymous usage counters: one number per event per day, no device and no trip details ---- */
-const EVENTS = ['open', 'welcome', 'start', 'tab_family', 'tab_flight', 'tab_leave', 'tab_plan', 'tab_money', 'tab_share', 'tab_community', 'flight_pick', 'day_ok', 'plan_mine', 'my_hotel', 'share_in', 'together', 'from_save', 'new_trip', 'uv_day', 'uv_month', 'uv_new', 'ics', 'view_make', 'view_open', 'view_adopt', 'ready_trip', 'src_whatsapp', 'src_facebook', 'src_instagram', 'src_telegram', 'src_hania360', 'src_save', 'src_page', 'src_video', 'src_other', 'video_make', 'video_share', 'push_on', 'cam_guide', 'offline_ok', 'tix_open', 'late', 'live_on', 'price_alert'];
+const EVENTS = ['open', 'journey_flight', 'journey_day', 'welcome', 'start', 'tab_family', 'tab_flight', 'tab_leave', 'tab_plan', 'tab_money', 'tab_share', 'tab_community', 'flight_pick', 'day_ok', 'plan_mine', 'my_hotel', 'share_in', 'together', 'from_save', 'new_trip', 'uv_day', 'uv_month', 'uv_new', 'ics', 'view_make', 'view_open', 'view_adopt', 'ready_trip', 'src_whatsapp', 'src_facebook', 'src_instagram', 'src_telegram', 'src_hania360', 'src_save', 'src_page', 'src_video', 'src_other', 'video_make', 'video_share', 'push_on', 'cam_guide', 'offline_ok', 'tix_open', 'late', 'live_on', 'price_alert'];
 async function postEvent(req, env) {
   const b = await req.json().catch(() => null), e = str(b && b.e, 30);
   if (!EVENTS.includes(e)) return bad('event');
@@ -699,6 +700,7 @@ export default {
     if (url.pathname === '/admin' || url.pathname === '/admin/') return env.ASSETS ? env.ASSETS.fetch(new Request(url.origin + '/', req)) : new Response('Not found', { status: 404 });
     if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
     if (url.pathname === '/api/health') return json({ ok: true, flights: !!env.TRAVELPAYOUTS_TOKEN, routes: !!env.GOOGLE_KEY, ai: !!env.AI });
+    if (url.pathname === '/api/photos' && req.method === 'GET') return photosApi(req);
     const h = ROUTES[req.method + ' ' + url.pathname];
     if (!h) return bad('not found', 404);
     try { return await h(req, env, url); } catch (e) { return bad('server', 500); }

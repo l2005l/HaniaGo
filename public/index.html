@@ -158,6 +158,19 @@ body.welcome nav,body.welcome .top,body.welcome .demo,body.welcome #pass,body.we
 .wel label{color:var(--on-sea)}
 nav button.on{background:var(--sea-soft);color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){button,a.btn{transition:background .15s}}
+.jcard{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;background:linear-gradient(135deg,#0B2E3D,#0B7A8C);color:#fff;border:0;position:relative;overflow:hidden}
+.jcard h3{color:#fff}.jcard .note{color:#D4ECF0}
+.jcard>div:nth-child(2){flex:1;min-width:180px}
+.jcard button.pri{background:#F2B01E;border-color:#F2B01E;color:#14202A;width:100%}
+.jc-art{position:relative;width:132px;height:64px;flex:none}
+.jc-art svg{position:absolute;inset:0;width:132px;height:64px}
+.jc-art .pl{position:absolute;top:0;left:0;width:22px;height:22px;offset-path:path('M124 52 Q66 -6 8 40');offset-rotate:auto 90deg;animation:jcfly 4.2s ease-in-out infinite}
+.jc-art .pl svg{position:static;width:22px;height:22px;fill:#fff}
+.jc-art .jc-rd{stroke-dasharray:4 5;animation:jcroad 1.2s linear infinite}
+@keyframes jcfly{0%{offset-distance:0%;opacity:0}8%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes jcroad{to{stroke-dashoffset:-18}}
+.jbtn{width:100%;border:0;border-radius:12px;padding:12px;background:linear-gradient(135deg,#0B2E3D,#0B7A8C);color:#fff;font:700 15px var(--display);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.jc-art .pl,.jc-art .jc-rd{animation:none}.jc-art .pl{offset-distance:50%}}
 </style>
 <script data-cfasync="false" data-cmp-ab="2">
   (function () {
@@ -367,9 +380,9 @@ function vPlan(){var d=D(),days=dayOptions(),p=pax();loadWx();planSnap(days);
  var n=days.length,cur=S.pday==null?-1:Math.max(-1,Math.min(n-1,+S.pday)),dn=S.pdone&&S.pdone.dest===S.dest?S.pdone.d:{};
  html=html.replace('</h2>','</h2>'+legStrip()+dayStrip(n,cur,dn));
  if(S.shareIn)return html.slice(0,html.indexOf('<div class="card">'))+shareCard(d);
- if(cur<0)return html+(S.shareIn?shareCard(d):'')+myHotelCard(d)+tixCard(days,d)+entryCard(d)+extras(d)+pushCard()+offlineCard(d)+ownCard(d)+'<button class="pri" data-act="pday" data-i="0">המשך ליום 1</button>';
+ if(cur<0)return html+(S.shareIn?shareCard(d):'')+journeyCard('plan')+myHotelCard(d)+tixCard(days,d)+entryCard(d)+extras(d)+pushCard()+offlineCard(d)+ownCard(d)+'<button class="pri" data-act="pday" data-i="0">המשך ליום 1</button>';
  html=html.slice(0,html.indexOf('<div class="card">'));
- days.forEach(function(day,i){if(i!==cur)return;html+='<h3>'+dayLabel(i)+(i===0?' · הגעה':i===days.length-1?(legNext()?' · מעבר ל'+esc(legNext().n):' · חזרה'):'')+'</h3>'+(i===days.length-1&&legNext()?moveCard():'');var cho=day.opts.filter(function(o){return o.k===day.sel})[0];html+=wxHtml(i,cho?cho.stops:[])+rainHtml(i,day,cho);if(i===todayIdx()&&cho){NOWI=i;html+=nowCard(timeline(i,cho.stops),d);NOWI=-1}
+ days.forEach(function(day,i){if(i!==cur)return;html+='<h3>'+dayLabel(i)+(i===0?' · הגעה':i===days.length-1?(legNext()?' · מעבר ל'+esc(legNext().n):' · חזרה'):'')+'</h3>'+'<button class="jbtn" data-act="journey" data-to="'+i+'">▶ היום הזה על המפה, בתנועה</button>'+(i===days.length-1&&legNext()?moveCard():'');var cho=day.opts.filter(function(o){return o.k===day.sel})[0];html+=wxHtml(i,cho?cho.stops:[])+rainHtml(i,day,cho);if(i===todayIdx()&&cho){NOWI=i;html+=nowCard(timeline(i,cho.stops),d);NOWI=-1}
   day.opts.forEach(function(o){var on=o.k===day.sel,it=timeline(i,o.stops),tot=tlCost(it);
    html+='<div class="card'+(on?' sel':'')+'"><div class="sp"><h3>'+o.name+'</h3>'+(o.fit!==null?'<span class="tag">התאמה למשפחה '+o.fit+'%</span>':'')+'</div><p class="note">'+esc(o.why)+'</p>';
    if(!on&&o.stops.length)html+='<p>'+o.stops.map(function(s){return esc(s.n)}).join(' · ')+'</p>'
@@ -392,6 +405,19 @@ function loadPhoto(s,d){var k=s.n;if(PH[k]!==undefined)return;PH[k]=0;var tries=
  var next=function(){if(i>=tries.length){try{localStorage.setItem('haniago_ph',JSON.stringify(PH))}catch(e){}return}var t=tries[i++];
   fetch('https://'+t[0]+'.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&gsrsearch='+encodeURIComponent(t[1]+' '+(t[0]==='he'?d.n:enName(d)))+'&prop=pageimages&piprop=thumbnail&pithumbsize=640').then(function(r){return r.json()}).then(function(j){var pg=j&&j.query&&j.query.pages,p=pg&&pg[Object.keys(pg)[0]];
    if(p&&p.thumbnail&&p.thumbnail.source&&sharesWord(p.title,t[1])){PH[k]={u:p.thumbnail.source,p:'https://'+t[0]+'.wikipedia.org/?curid='+p.pageid};try{localStorage.setItem('haniago_ph',JSON.stringify(PH))}catch(e){}soft()}else next()}).catch(next)};next()}
+// The trip in motion (journey.js, loaded when opened): the flight on a globe and every day drawn stop by stop.
+var PLN='<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg>';
+function journeyCard(kind){var d=D(),fl=kind==='flight',to=fl?'flight':String(S.pday>0?S.pday:0);
+ var art=fl?'<svg viewBox="0 0 132 64"><path d="M124 52 Q66 -6 8 40" fill="none" stroke="#ffffff88" stroke-width="2" stroke-dasharray="3 4"/><circle cx="124" cy="52" r="4" fill="#F2B01E"/><circle cx="8" cy="40" r="4" fill="#fff"/></svg><i class="pl">'+PLN+'</i>'
+  :'<svg viewBox="0 0 132 64"><path class="jc-rd" d="M120 50 C96 54 92 20 70 26 S40 52 14 18" fill="none" stroke="#F2B01E" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="50" r="6" fill="#fff"/><circle cx="70" cy="26" r="6" fill="#fff"/><circle cx="14" cy="18" r="6" fill="#fff"/></svg>';
+ return '<div class="card jcard"><div class="jc-art" aria-hidden="true">'+art+'</div><div><h3>'+(fl?'הטיסה שלכם על הגלובוס':'המסלול בתנועה')+'</h3><p class="note">'+(fl?'המטוס בדרך ל'+esc(d.n)+', מה רואים מהחלון ומתי שוקעת השמש. אחרי הנחיתה ממשיכים למסלול.':'כל יום על המפה: הקו מתקדם מעצירה לעצירה, עם תמונה של כל מקום.')+'</p></div><button class="pri" data-act="journey" data-to="'+to+'">'+(fl?'לצפייה בטיסה':'לצפייה במסלול')+'</button></div>'}
+function journeyData(to){var d=D(),days=dayOptions(),first=!multi()||!(S.legI||0);
+ return {dest:{n:d.n,code:d.code||'',la:+d.hotel.la,lo:+d.hotel.lo},hotel:{n:d.hotel.n,la:+d.hotel.la,lo:+d.hotel.lo},car:!!S.car,
+  flight:d.abroad&&first?{dep:S.fDep||'',date:tripStart()||'',dur:+d.dur||0,no:S.ticketNo||''}:null,start:to,
+  days:days.map(function(day,i){var c=day.chosen||day.opts.filter(function(o){return o.k===day.sel})[0],st=(c&&c.stops)||[],tl=[];try{tl=timeline(i,st)}catch(e){}
+   return {label:dayLabel(i),short:'יום '+(i+1+legOff()),stops:st.filter(function(s){return !s.own&&s.la!=null}).map(function(s){var j=-1;tl.forEach(function(x,k){if(x.stop===s&&j<0)j=k});
+    return {n:s.n,la:+s.la,lo:+s.lo,t:j>=0?hm(tl[j].t):(s.t||''),rec:s.rec||'',note:s.note||''}})}})}}
+var JYS=0;function openJourney(to){var go=function(){try{window.HaniaJourney.open(journeyData(to))}catch(e){}};if(window.HaniaJourney)return go();if(JYS)return;JYS=document.createElement('script');JYS.src='/journey.js?v=1';JYS.onload=go;JYS.onerror=function(){JYS=0};document.head.appendChild(JYS)}
 function photoHtml(s,d){if(s.own||s.mine)return '';loadPhoto(s,d);var x=PH[s.n];return x&&x.u?'<a href="'+esc(x.p)+'" target="_blank" rel="noopener"><img src="'+esc(x.u)+'" alt="'+esc(s.n)+'" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block" onerror="this.parentNode.style.display=\'none\'"></a><p class="note" style="margin-top:2px">תמונה: ויקיפדיה</p>':''}
 
 /* ---- live trip mode: one cheap location check when the app is open on a trip day, never in the background ---- */
@@ -621,7 +647,7 @@ async function alSave(){var d=D(),t=Math.round(+S.alTarget||0);if(!t){var c=alCh
 function alDel(id){api('POST','/api/alerts/delete',{id:id}).then(function(){S.alMsg='ההתראה נמחקה.';alLoad(true)}).catch(function(){S.alMsg='המחיקה נכשלה.';render(1)})}
 function flSorted(){var l=FL.list.slice();l.sort(function(a,b){return S.sort==='fast'?(a.dur||9e9)-(b.dur||9e9):S.sort==='early'?mins(a.dep)-mins(b.dep):a.price-b.price});return l}
 function vFlight(){var d=D();if(!d.abroad)return vFlight0();var p=pax();if(multi())return vFlightMulti();loadFlights();
- var h='<h2>טיסה ל'+esc(d.n)+'</h2><div class="card"><h3>טיסות שנמצאו</h3><label class="chk" for="direct"><input id="direct" type="checkbox" data-f="direct"'+(S.direct?' checked':'')+'>טיסות ישירות בלבד</label>';
+ var h='<h2>טיסה ל'+esc(d.n)+'</h2>'+journeyCard('flight')+'<div class="card"><h3>טיסות שנמצאו</h3><label class="chk" for="direct"><input id="direct" type="checkbox" data-f="direct"'+(S.direct?' checked':'')+'>טיסות ישירות בלבד</label>';
  if(!d.code)h+='<p class="err">ליעד הזה אין קוד שדה תעופה, ולכן אין חיפוש טיסות.</p>';
  else if(FL.st==='load')h+='<p class="note" role="status">מחפש מחירים…</p>';
  else if(FL.st==='ok'&&FL.list.length){h+=seg('sort',[['cheap','הזול'],['fast','המהיר'],['early','המוקדם']])+'<p class="note">מחירים אמיתיים לנוסע, הלוך ושוב, שנמצאו ביומיים האחרונים. זה לא חיפוש חי, והמחיר הסופי נקבע באתר ההזמנה. נבדק ב-'+clock(FL.at)+'.</p>';
@@ -744,7 +770,7 @@ function vView(){var d=D(),ml=multi(),h='<div class="pass"><div style="font-fami
 var READY=[['rome','רומא עם ילדים קטנים','4 לילות, קצב רגוע, הרבה גנים וכיכרות',4,'calm'],['rome','רומא: הקלאסיקות','4 לילות, הקולוסיאום, הוותיקן והסמטאות',4,'full'],['athens','אתונה וים','3 לילות, עיר עתיקה ויום חוף',3,'mix'],['budapest','בודפשט לכל המשפחה','4 לילות, גן חיות, שיט על הדנובה ומרחצאות',4,'mix'],['eilat','אילת: ים ומדבר','3 לילות, המצפה התת ימי, תמנע וחופים',3,'mix'],['galil','הכנרת והגליל','3 לילות, נחלים, קיאקים ותצפיות',3,'mix'],['jlm','ירושלים בסוף שבוע ארוך','2 לילות, העיר העתיקה, מוזיאונים וגן החיות',2,'mix']];
 function readyCard(){return '<div class="card"><h3>מסלולים מוכנים להתחלה</h3><p class="note">נקודת פתיחה שנבנית מההמלצות ליעד. אחרי הבחירה אפשר לשנות כל יום.</p>'+READY.map(function(r,i){return '<div class="sp" style="align-items:center"><span><b>'+r[1]+'</b><br><span class="note">'+r[2]+'</span></span><button data-act="ready" data-i="'+i+'">בחירה</button></div>'}).join('')+'</div>'}
 function viewCard(){return '<div class="card"><h3>קישור לצפייה במסלול</h3><p class="note">מי שמקבל את הקישור רואה את המסלול ויכול לבנות ממנו טיול משלו, בלי לשנות את שלכם. הקישור כולל את היעד, התאריכים, הגילים והמסלול, בלי שמות.</p>'+(S.viewUrl?'<input readonly aria-label="קישור לצפייה במסלול" value="'+esc(S.viewUrl)+'" onfocus="this.select()"><div class="row"><button class="pri grow" data-act="viewcopy">העתקת הקישור</button><a class="btn grow" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('המסלול שלנו ב'+D().n+': '+S.viewUrl)+'">שליחה ב-WhatsApp</a></div>':'')+(S.viewMsg?'<p class="note" role="status">'+esc(S.viewMsg)+'</p>':'')+'<button data-act="viewmake">'+(S.viewBusy?'יוצר קישור…':S.viewUrl?'יצירת קישור מעודכן':'יצירת קישור לצפייה')+'</button></div>'}
-var VERSION='2.6',WHATSNEW=['מצב טיול חי: בימי הטיול האפליקציה יודעת איפה אתם, מסמנת מה כבר ראיתם ומציעה להזיז את היום. בלי מעקב ברקע','הסרטון משלים מיקום לתמונות לפי המסלול החי','מתעכבים? כפתור שמזיז את שאר היום, ומה שלא נכנס עובר למחר','לפני שטסים: כניסה למדינה, חשמל, כסף ומספרי חירום','טיול משותף מתעדכן בשני הטלפונים תוך כמה שניות','גלישה בחו״ל ישר לחבילות של המדינה שלכם','טיסת החזור: שעה ומספר טיסה, סטטוס עיכובים, מתי לצאת מהמלון ותזכורת ביום החזרה','קישור לצפייה כולל את כל התחנות בטיול עם כמה יעדים','טיול עם כמה יעדים: תחנות עם לילות, מלון ומסלול לכל אחת, ומעבר ביניהן','התראות לטיול: לפני הטיסה, בכל ערב מה מחכה מחר ואם צפוי גשם, ואחרי החזרה','סרטון מהטיול מהתמונות שצילמתם, עם המפה ושמות המקומות','לוח שנה אחד לתאריך היציאה והחזרה','רשימת יעדים מלאה עם חיפוש מהיר','כרטיסים שכדאי להזמין מראש מסומנים במסלול','מסלול שעובד גם בלי אינטרנט, והוראות למפות אופליין','מקומות גם לזוגות ולמבוגרים, כשנוסעים בלי ילדים קטנים','ספירה לאחור לטיול, עם מה שנשאר לסגור ותזכורות ליומן','סיכום קצר אחרי הטיול','קישור לצפייה במסלול, שאפשר לשלוח לכל אחד','מסלולים מוכנים להתחלה, במסך המשפחה והיעד','מקום שמוסיפים נכנס למסלול היום לפי קרבה','הוצאות בטיול גם ביורו, בדולר ובמטבעות נוספים','הוספת מקום מ-Google Maps ישר מתוך כל יום במסלול','כפתור סיורים ופעילויות ביעד','ביטוח נסיעות: בדיקת הטבות לפי הכרטיסים שלכם','כפתור טיול חדש בראש המסך'];
+var VERSION='2.7',WHATSNEW=['חדש: הטיסה שלכם על גלובוס תלת־ממדי. המטוס בדרך, יום ולילה על כדור הארץ, מה רואים מהחלון ובאיזה צד תהיה השקיעה','המסלול בתנועה: כל יום על המפה, הקו מתקדם מעצירה לעצירה עם תמונה של כל מקום (רישיון חופשי, עם קרדיט לצלם)','מצב טיול חי: בימי הטיול האפליקציה יודעת איפה אתם, מסמנת מה כבר ראיתם ומציעה להזיז את היום. בלי מעקב ברקע'];
 var SEENV='';try{SEENV=localStorage.getItem('haniago_ver')||''}catch(e){}
 /* ---- before the trip: what to close and when; after it: how it went ---- */
 function daysTo(){var a=new Date(tripStart()+'T00:00'),n=new Date();n.setHours(0,0,0,0);var x=Math.round((a-n)/864e5);return isNaN(x)?null:x}
@@ -894,6 +920,7 @@ function render(keep){if(VIEW){document.body.classList.remove('welcome');documen
  var nv=document.getElementById('nav');nv.className='nav4';nv.innerHTML=NAV.map(function(g,i){var to=i===0?(S.lastP||'family'):g[1][0];return '<button data-go="'+to+'" class="'+(i===gi?'on':'')+'"'+(i===gi?' aria-current="page"':'')+'><svg aria-hidden="true" viewBox="0 0 24 24">'+g[2]+'</svg>'+g[0]+'</button>'}).join('');
  save();pushSync();if(!keep)window.scrollTo(0,0)}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+ if(d.act==='journey'){ev('journey_'+(d.to==='flight'?'flight':'day'));openJourney(d.to);return}
  if(d.go){if(d.go==='plan'&&!d.to&&typeof multi==='function'&&multi()&&['family','flight','leave'].indexOf(S.tab)>=0&&todayIdx()<0){legGo(0);S.pday=-1}S.tab=d.go;S.err='';TCOPEN='';if(d.go==='plan'&&d.to)S.pday=-1;try{history.replaceState(null,'','#'+d.go)}catch(x){}render();if(d.to)jump(d.to);return}
  if(d.set){var v=d.val;S[d.set]=v==='true'?true:v==='false'?false:v;render(1);return}
  if(d.opt){var q=d.opt.split(':');S.sel=S.sel||{};S.sel[q[0]]=q[1];render(1);return}
