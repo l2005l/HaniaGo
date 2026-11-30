@@ -654,7 +654,12 @@
       stream.getTracks().forEach(function (t) { t.stop(); });
       if (!J) return; back();
       if (R.cancel) { go(from == null || from === 'film' ? (d.flight ? 'flight' : 0) : from, true); return; }
-      J.filmFrom = from; done(new Blob(chunks, { type: type.split(';')[0] }), type);
+      J.filmFrom = from;
+      var raw = new Blob(chunks, { type: type.split(';')[0] });
+      if (!/mp4/.test(type)) { done(raw, type); return; }
+      // one whole MP4 instead of pieces, so WhatsApp and the like send all of it
+      say('מסיימים את הסרטון…');
+      fixMp4(raw).then(function (b) { if (J) done(b, type); });
     };
     sheet.innerHTML = '<div class="jy-vid"><h2>🎬 מכינים את הסרטון של הטיול…</h2><div class="bar"><i></i></div><p class="cr" data-k="vs">אוספים את התמונות</p><button class="jy-go" style="background:#E5F1F3;color:#0B7A8C" data-a="cancel">ביטול</button></div>';
     sheet.querySelector('[data-a="cancel"]').onclick = function () { R.cancel = true; try { if (rec.state !== 'inactive') rec.stop(); else rec.onstop(); } catch (e) {} };
@@ -688,6 +693,16 @@
       S.push({ k: 'photo', ms: 3400, im: imgs.tlv, ph: air.TLV, t: 'ברוכים השבים! 🏠', s: tlvName, icon: '🏠', end: true });
     } else S.push({ k: 'photo', ms: 3200, im: imgs.city, ph: J.city, t: 'היה טיול מושלם 💛', s: d.dest.n, icon: '💛', end: true });
     var total = S.reduce(function (a, x) { return a + x.ms; }, 0), doneMs = 0;
+    // Every place the map will show is loaded once before recording, so the recording never has to stop and wait.
+    // (A recording that pauses comes out in pieces, and apps like WhatsApp send only the first piece.)
+    say('טוענים את המפות של הטיול…');
+    var maps = S.filter(function (x) { return x.k !== 'photo'; });
+    for (var w = 0; w < maps.length && live(); w++) {
+      await prep(maps[w], 6000);
+      if (maps[w].k === 'fly') for (var q = 0; q <= 4 && live(); q++) { var pp = along(maps[w].F.A, maps[w].F.B, q / 4); J.map.jumpTo({ center: [pp.lo, pp.la], zoom: 3.4, pitch: 30 }); await idle(3000); }
+      barTo((w + 1) / maps.length * 0.15);
+    }
+    if (!live()) return;
     say('בערך ' + Math.round(total / 1000) + ' שניות. לא לסגור את המסך.');
     // the recorder takes a moment to really start: the first frame stays until it has sent its first piece
     var started = false; rec.addEventListener('dataavailable', function () { started = true; }, { once: true });
@@ -696,9 +711,9 @@
     if (!live()) return;
     for (var i = 0; i < S.length && live(); i++) {
       var sc = S[i];
-      if (sc.k !== 'photo') { if (rec.state === 'recording') rec.pause(); await prep(sc); if (!live()) return; }
-      if (rec.state === 'paused') rec.resume();
-      await frames(sc.ms, function (f, ms) { scene(g, sc, f, ms); barTo((doneMs + ms) / total); }, live);
+      // the recording goes on while the map moves to the next place (already loaded): a short dark moment
+      if (sc.k !== 'photo') { g.fillStyle = '#06131D'; g.fillRect(0, 0, V.W, V.H); await prep(sc, 900); if (!live()) return; }
+      await frames(sc.ms, function (f, ms) { scene(g, sc, f, ms); barTo(0.15 + 0.85 * (doneMs + ms) / total); }, live);
       doneMs += sc.ms;
     }
     if (live()) { try { rec.stop(); } catch (e) {} }
@@ -710,7 +725,7 @@
     });
   }
   function idle(max) { return new Promise(function (ok) { var t = setTimeout(ok, max); J.map.once('idle', function () { clearTimeout(t); setTimeout(ok, 120); }); J.map.triggerRepaint(); }); }
-  async function prep(sc) {
+  async function prep(sc, wait) {
     var map = J.map; ['jy-night', 'jy-route', 'jy-done', 'jy-plane', 'jy-day', 'jy-dayd'].forEach(function (id) { setData(id, EMPTY); });
     if (sc.k === 'fly') {
       var F = J.f = sc.F; F.p = 0; F.playing = false; F.follow = true; F.nightAt = -1;
@@ -726,7 +741,7 @@
       var bb = new J.ml.LngLatBounds(); st.forEach(function (x) { bb.extend([x.lo, x.la]); });
       map.fitBounds(bb, { padding: { top: 120, bottom: 230, left: 40, right: 40 }, maxZoom: 15, duration: 0, pitch: 40, bearing: -12 });
     }
-    await idle(5000);
+    await idle(wait || 5000);
   }
   function scene(g, sc, f, ms) {
     var W = V.W, H = V.H;
@@ -851,6 +866,11 @@
       g.globalAlpha = 1;
     }
     g.textAlign = 'center'; g.font = '500 19px ' + FONT; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('go.hania360.com · מפה: OpenFreeMap, OpenStreetMap', W / 2, H - 12);
+  }
+  var FIX = null;
+  function fixMp4(blob) {
+    if (!FIX) FIX = new Promise(function (ok) { if (window.Mp4Fix) return ok(); var sc = document.createElement('script'); sc.src = '/mp4fix.js?v=1'; sc.onload = ok; sc.onerror = function () { FIX = null; ok(); }; document.head.appendChild(sc); });
+    return FIX.then(function () { return blob.arrayBuffer(); }).then(function (ab) { var o = window.Mp4Fix && window.Mp4Fix.defrag(ab); return o ? new Blob([o], { type: 'video/mp4' }) : blob; }).catch(function () { return blob; });
   }
   function done(blob, type) {
     var mp4 = /mp4/.test(type), name = 'HaniaGo-הטיול-ל' + J.data.dest.n + (mp4 ? '.mp4' : '.webm'), url = URL.createObjectURL(blob), file = null;
