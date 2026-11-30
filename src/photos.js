@@ -83,6 +83,23 @@ export async function cityPhoto(name) {
   return c ? photoOf(host, p, c) : null;
 }
 
+// airports: a city code points at its main airport; the photo is the airport's image on Wikidata (P18, on Commons)
+export const AIRPORT = { ROM: 'FCO', LON: 'LHR', PAR: 'CDG', MIL: 'MXP', NYC: 'JFK', TYO: 'HND', BUH: 'OTP', STO: 'ARN', SEL: 'ICN', REK: 'KEF', WAS: 'IAD', CHI: 'ORD', MOW: 'SVO', OSA: 'KIX', SAO: 'GRU', BJS: 'PEK', SHA: 'PVG' };
+export async function airportPhoto(code) {
+  const iata = AIRPORT[code] || code;
+  const wd = (params) => 'https://www.wikidata.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', ...params });
+  const sr = await getJson(wd({ action: 'query', list: 'search', srsearch: 'haswbstatement:P238=' + iata, srlimit: '3' }));
+  const q = sr && sr.query && sr.query.search && sr.query.search[0] && sr.query.search[0].title; if (!q) return null;
+  const en = await getJson(wd({ action: 'wbgetentities', ids: q, props: 'claims|labels', languages: 'he|en' }));
+  const e = en && en.entities && en.entities[q], c = e && e.claims && e.claims.P18 && e.claims.P18[0], file = c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value;
+  if (!file) return null;
+  const j = await getJson(api('commons.wikimedia.org', { titles: 'File:' + file, prop: 'imageinfo', iiprop: 'extmetadata|url', iiurlwidth: '1280', iiextmetadatafilter: 'Artist|LicenseShortName' }));
+  const pg = j && j.query && (j.query.pages || [])[0], ii = pg && pg.imageinfo && pg.imageinfo[0], cr = creditOf(ii);
+  if (!cr || !ii.thumburl) return null;
+  const name = (e.labels && ((e.labels.he && e.labels.he.value) || (e.labels.en && e.labels.en.value))) || iata;
+  return { src: clean(ii.thumburl), w: ii.thumbwidth, h: ii.thumbheight, title: name, page: 'https://www.wikidata.org/wiki/' + q, by: cr.by, license: cr.license, file: cr.file, iata };
+}
+
 const json = (o, status = 200, cache = 'no-store') => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache } });
 async function kept(key, make, ttl) {
   const c = typeof caches !== 'undefined' ? caches.default : null, req = new Request('https://go.hania360.com/__photo/v2/' + encodeURIComponent(key));
@@ -98,9 +115,22 @@ export async function photosApi(req) {
   const pts = (url.searchParams.get('p') || '').split('|').slice(0, MAX_POINTS).map((s) => { const [a, b, ...n] = s.split(','); return { la: +a, lo: +b, n: n.join(',').slice(0, 60) }; })
     .filter((x) => Number.isFinite(x.la) && Number.isFinite(x.lo) && Math.abs(x.la) <= 90 && Math.abs(x.lo) <= 180);
   const city = (url.searchParams.get('city') || '').trim().slice(0, 60);
-  if (!pts.length && !city) return json({ error: 'no places' }, 400);
+  const air = (url.searchParams.get('air') || '').toUpperCase().split(',').filter((x) => /^[A-Z]{3}$/.test(x)).slice(0, 4);
+  if (!pts.length && !city && !air.length) return json({ error: 'no places' }, 400);
   const month = 30 * 86400;
   const photos = await Promise.all(pts.map((x) => kept('p:' + x.la.toFixed(4) + ',' + x.lo.toFixed(4) + ':' + x.n, () => photoNear(x.la, x.lo, x.n), month)));
   const cp = city ? await kept('c:' + city, () => cityPhoto(city), month) : null;
-  return json({ photos, city: cp }, 200, 'public, max-age=86400');
+  const airs = {};
+  for (const a of air) airs[a] = await kept('a:' + a, () => airportPhoto(a), month);
+  return json({ photos, city: cp, air: airs }, 200, 'public, max-age=86400');
+}
+
+// GET /api/img?u=<a Wikimedia image>: the same picture from our own address, so the trip video can draw it
+export async function imgApi(req) {
+  const u = new URL(req.url).searchParams.get('u') || '';
+  let t; try { t = new URL(u); } catch { return new Response('bad', { status: 400 }); }
+  if (t.protocol !== 'https:' || !/(^|\.)wikimedia\.org$/.test(t.hostname)) return new Response('bad', { status: 400 });
+  const r = await fetch(t.href, { headers: UA, cf: { cacheTtl: 30 * 86400, cacheEverything: true } });
+  if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return new Response('not found', { status: 404 });
+  return new Response(r.body, { headers: { 'content-type': r.headers.get('content-type'), 'cache-control': 'public, max-age=2592000', 'access-control-allow-origin': '*' } });
 }

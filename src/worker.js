@@ -3,7 +3,7 @@ import { DESTLIST, destKey } from './destlist.js';
 import { okEndpoint, vapid, wake, subId, ilNow, dueMessage, cleanTrip, placeOn } from './push.js';
 import { listAlerts, createAlert, deleteAlert, syncEndpoint, runAlerts, takeAlertMessage } from './alerts.js';
 import { destPage, indexPage, sitemap } from './pages.js';
-import { photosApi } from './photos.js';
+import { photosApi, imgApi } from './photos.js';
 // HaniaGo API. Every external data source is optional: without its key the
 // endpoint answers {available:false} and the app falls back to its own estimate.
 const TOPICS = ['תורים', 'עגלה', 'חום', 'מחיר', 'בטיחות', 'גיל', 'אוכל', 'כללי'];
@@ -701,6 +701,7 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
     if (url.pathname === '/api/health') return json({ ok: true, flights: !!env.TRAVELPAYOUTS_TOKEN, routes: !!env.GOOGLE_KEY, ai: !!env.AI });
     if (url.pathname === '/api/photos' && req.method === 'GET') return photosApi(req);
+    if (url.pathname === '/api/img' && req.method === 'GET') return imgApi(req);
     const h = ROUTES[req.method + ' ' + url.pathname];
     if (!h) return bad('not found', 404);
     try { return await h(req, env, url); } catch (e) { return bad('server', 500); }

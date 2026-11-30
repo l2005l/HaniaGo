@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { photosApi, pick, creditOf, sharesWord, plain } from '../src/photos.js';
+import { photosApi, imgApi, airportPhoto, pick, creditOf, sharesWord, plain } from '../src/photos.js';
 
 const page = (title, lat, lon, file) => ({ title, coordinates: [{ lat, lon }], pageimage: file, thumbnail: file ? { source: 'https://thumb.wikimedia.org/x/' + file + '?utm_source=x', width: 960, height: 640 } : undefined });
 const info = (title, lic, artist) => ({ title, imageinfo: [{ descriptionurl: 'https://commons.wikimedia.org/wiki/' + title, extmetadata: { LicenseShortName: { value: lic }, Artist: { value: artist } } }] });
@@ -47,4 +47,30 @@ test('/api/photos: one photo per place with its credit, the city photo, and bad 
   assert.equal(j.photos[1], null, 'a photo without a free licence is not shown');
   assert.equal(j.city.license, 'CC BY-SA 4.0');
   assert.equal((await photosApi(new Request('https://go.test/api/photos'))).status, 400);
+});
+
+test('an airport photo comes from Wikidata by its IATA code, a city code goes to its main airport', async () => {
+  const seen = [];
+  globalThis.fetch = async (u) => {
+    u = new URL(String(u)); const sp = u.searchParams; seen.push(sp.get('srsearch') || sp.get('action') || sp.get('prop'));
+    let body = {};
+    if (sp.get('list') === 'search') body = { query: { search: sp.get('srsearch').endsWith('=FCO') ? [{ title: 'Q1' }] : [] } };
+    else if (sp.get('action') === 'wbgetentities') body = { entities: { Q1: { labels: { he: { value: 'נמל התעופה פיומיצ׳ינו' } }, claims: { P18: [{ mainsnak: { datavalue: { value: 'Fiumicino T3.jpg' } } }] } } } };
+    else if (sp.get('prop') === 'imageinfo') body = { query: { pages: [{ title: 'File:Fiumicino T3.jpg', imageinfo: [{ thumburl: 'https://upload.wikimedia.org/t/F.jpg', thumbwidth: 1280, thumbheight: 853, descriptionurl: 'https://commons.wikimedia.org/wiki/File:F.jpg', extmetadata: { LicenseShortName: { value: 'CC BY 2.0' }, Artist: { value: 'Ann' } } }] }] } };
+    return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const a = await airportPhoto('ROM');
+  assert.equal(a.iata, 'FCO'); assert.equal(a.title, 'נמל התעופה פיומיצ׳ינו'); assert.equal(a.license, 'CC BY 2.0');
+  assert.ok(seen.includes('haswbstatement:P238=FCO'));
+  assert.equal(await airportPhoto('XXX'), null);
+  const r = await photosApi(new Request('https://go.test/api/photos?air=ROM,xx1'));
+  assert.equal((await r.json()).air.ROM.by, 'Ann');
+});
+
+test('the image relay only passes Wikimedia images', async () => {
+  globalThis.fetch = async () => new Response('img', { status: 200, headers: { 'content-type': 'image/jpeg' } });
+  const ok = await imgApi(new Request('https://go.test/api/img?u=' + encodeURIComponent('https://upload.wikimedia.org/a.jpg')));
+  assert.equal(ok.status, 200); assert.equal(ok.headers.get('access-control-allow-origin'), '*');
+  assert.equal((await imgApi(new Request('https://go.test/api/img?u=' + encodeURIComponent('https://evil.example/a.jpg')))).status, 400);
+  assert.equal((await imgApi(new Request('https://go.test/api/img?u=http://upload.wikimedia.org/a.jpg'))).status, 400);
 });
