@@ -692,7 +692,7 @@
     // the recorder takes a moment to really start: the first frame stays until it has sent its first piece
     var started = false; rec.addEventListener('dataavailable', function () { started = true; }, { once: true });
     rec.start(250);
-    await frames(4000, function () { scene(g, S[0], 0, 0); }, function () { return live() && !started; });
+    await frames(4000, function () { scene(g, S[0], 0, 300); }, function () { return live() && !started; });
     if (!live()) return;
     for (var i = 0; i < S.length && live(); i++) {
       var sc = S[i];
