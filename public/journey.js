@@ -689,10 +689,15 @@
     } else S.push({ k: 'photo', ms: 3200, im: imgs.city, ph: J.city, t: 'היה טיול מושלם 💛', s: d.dest.n, icon: '💛', end: true });
     var total = S.reduce(function (a, x) { return a + x.ms; }, 0), doneMs = 0;
     say('בערך ' + Math.round(total / 1000) + ' שניות. לא לסגור את המסך.');
+    // the recorder takes a moment to really start: the first frame stays until it has sent its first piece
+    var started = false; rec.addEventListener('dataavailable', function () { started = true; }, { once: true });
+    rec.start(250);
+    await frames(4000, function () { scene(g, S[0], 0, 0); }, function () { return live() && !started; });
+    if (!live()) return;
     for (var i = 0; i < S.length && live(); i++) {
       var sc = S[i];
       if (sc.k !== 'photo') { if (rec.state === 'recording') rec.pause(); await prep(sc); if (!live()) return; }
-      if (rec.state === 'inactive') rec.start(250); else if (rec.state === 'paused') rec.resume();
+      if (rec.state === 'paused') rec.resume();
       await frames(sc.ms, function (f, ms) { scene(g, sc, f, ms); barTo((doneMs + ms) / total); }, live);
       doneMs += sc.ms;
     }
@@ -825,8 +830,10 @@
     g.font = '600 30px ' + FONT; g.fillStyle = '#CFE6EC'; g.fillText((x.label || '').replace(/^יום \d+\s*·\s*/, '') + (x.label ? ', ' : '') + n + ' עצירות ב' + J.data.dest.n, W - 44, 146);
     g.textAlign = 'left'; g.font = '800 28px ' + FONT; g.fillStyle = '#F2B01E'; g.fillText('HaniaGo', 44, 96);
     // the postcard of the place just reached
-    if (cur >= 1 && part >= 0.98) {
-      var s = st[cur], img2 = J.vimgs ? J.vimgs[key(s)] : null, ph = J.photos[key(s)], since = e - (cur - 1) * per - draw, up = Math.min(1, since / 250);
+    var pc = part >= 0.98 ? cur : cur - 1;
+    if (pc >= 1) {
+      var s = st[pc], img2 = J.vimgs ? J.vimgs[key(s)] : null, ph = J.photos[key(s)], since = pc === cur ? e - (cur - 1) * per - draw : 1e4, up = Math.min(1, since / 250);
+      cur = pc;
       var cx = 32, cy = H - 360 + (1 - up) * 60, cw = W - 64, ch = 320;
       g.globalAlpha = up; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 26; g.fillStyle = '#FFFDF7'; rr(g, cx, cy, cw, ch, 26); g.fill(); g.restore();
       var px = cx + 22, py = cy + 22, pw = 250, ph2 = ch - 44;
