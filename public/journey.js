@@ -599,7 +599,7 @@
   /* ---------- the flight as a short video to share ---------- */
   // The map is drawn into a portrait frame together with the title, the clocks, the progress and the window,
   // and recorded in the browser (MediaRecorder): about 16 seconds, MP4 where the browser can, else WebM.
-  var V = { W: 720, H: 1280, INTRO: 1600, FLY: 11000, LAND: 3600 };
+  var V = { W: 720, H: 1280, INTRO: 1600, FLY: 11000, LAND: 4800 };
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   var PLANE_PATH = 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z';
   function vidType() {
@@ -623,7 +623,7 @@
       done(new Blob(chunks, { type: type.split(';')[0] }), type);
     };
     J.el.classList.add('jy-recording');
-    sheet.innerHTML = '<div class="jy-vid"><h2>🎬 מקליטים את הטיסה…</h2><div class="bar"><i></i></div><p class="cr">בערך 16 שניות. לא לסגור את המסך.</p><button class="jy-go" style="background:#E5F1F3;color:#0B7A8C" data-a="cancel">ביטול</button></div>';
+    sheet.innerHTML = '<div class="jy-vid"><h2>🎬 מקליטים את הטיסה…</h2><div class="bar"><i></i></div><p class="cr">בערך 17 שניות. לא לסגור את המסך.</p><button class="jy-go" style="background:#E5F1F3;color:#0B7A8C" data-a="cancel">ביטול</button></div>';
     sheet.querySelector('[data-a="cancel"]').onclick = function () { R.cancel = true; try { rec.stop(); } catch (e) {} J.el.classList.remove('jy-recording'); go('flight', true); };
     clearMarkers(); map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
     var b = new J.ml.LngLatBounds(); F.line.forEach(function (c) { b.extend(c); });
@@ -636,7 +636,7 @@
       var e = now - t0, p = Math.max(0, Math.min(1, (e - V.INTRO) / V.FLY));
       if (e > V.INTRO * 0.4 && !flying) { flying = true; map.easeTo({ center: [F.A.lo, F.A.la], zoom: 3.4, pitch: 30, duration: V.INTRO * 0.6 }); }
       if (e >= V.INTRO && !landed) { F.playing = true; at(p); }
-      if (p >= 1 && !landed) { landed = true; F.playing = false; ['jy-night', 'jy-route', 'jy-done', 'jy-plane'].forEach(function (id) { setData(id, EMPTY); }); map.flyTo({ center: [d.hotel.lo, d.hotel.la], zoom: 11.8, pitch: 45, bearing: -15, duration: V.LAND * 0.75, essential: true }); }
+      if (p >= 1 && !landed) { landed = true; F.playing = false; ['jy-night', 'jy-route', 'jy-done', 'jy-plane'].forEach(function (id) { setData(id, EMPTY); }); map.flyTo({ center: [d.hotel.lo, d.hotel.la], zoom: 11.8, pitch: 45, bearing: -15, duration: V.LAND * 0.5, essential: true }); }
       paint(g, mc, p, landed);
       var bar = J.el.querySelector('.jy-vid .bar i'); if (bar) bar.style.width = Math.min(100, e / total * 100) + '%';
       if (e >= total) { try { rec.stop(); } catch (x) {} return; }
