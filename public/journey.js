@@ -46,6 +46,49 @@
     return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } };
   }
 
+  /* ---------- the real way: around the closed airspace, through the hub ---------- */
+  // Flights from Israel do not cross Lebanon, Syria, Iraq or Iran: they leave west over the sea and go north
+  // through Cyprus and Turkey (Jordan and Saudi Arabia are open to the east). The way is the shortest one through
+  // a few real waypoints that stays out of those countries (rough outlines, enough for a map of the flight).
+  var CLOSED = [
+    [[35.1, 33.05], [35.6, 33.25], [35.85, 33.4], [36.6, 32.3], [38.8, 33.4], [41.0, 34.4], [41.3, 36.5], [42.4, 37.1], [40.8, 37.1], [38.2, 36.9], [36.6, 36.8], [36.15, 36.0], [35.75, 35.85], [35.9, 34.9], [35.45, 34.1], [35.1, 33.05]],
+    [[38.8, 33.4], [40.4, 31.9], [42.1, 31.1], [44.7, 29.2], [46.5, 29.1], [48.0, 29.9], [48.5, 30.5], [47.7, 31.0], [47.8, 32.0], [46.1, 33.0], [45.4, 34.0], [46.0, 35.1], [45.0, 36.3], [44.8, 37.2], [42.4, 37.1], [41.3, 36.5], [41.0, 34.4], [38.8, 33.4]],
+    [[44.0, 39.4], [48.0, 38.8], [48.9, 38.4], [49.0, 37.6], [51.0, 36.8], [54.0, 37.3], [56.0, 37.9], [60.5, 36.6], [61.2, 35.6], [60.6, 33.6], [60.9, 31.5], [61.7, 31.4], [61.8, 30.8], [60.9, 29.8], [61.4, 29.3], [62.7, 28.3], [63.3, 26.7], [61.6, 25.2], [57.3, 25.6], [56.4, 27.1], [54.7, 26.5], [53.4, 26.9], [51.5, 27.9], [50.1, 30.1], [48.6, 29.9], [48.0, 29.9], [48.5, 30.5], [47.7, 31.0], [47.8, 32.0], [46.1, 33.0], [45.4, 34.0], [46.0, 35.1], [45.0, 36.3], [44.8, 37.2], [44.2, 37.9], [44.0, 39.4]]
+  ];
+  var WAY = [[32.4, 33.9], [33.9, 33.6], [35.2, 34.75], [36.1, 32.8], [37.0, 35.3], [38.7, 35.5], [39.9, 32.9], [38.4, 38.3], [39.9, 41.3], [41.0, 39.7], [41.6, 41.6], [41.7, 44.8], [42.5, 36.0],
+    [29.5, 35.0], [28.0, 37.5], [26.5, 44.0], [24.5, 51.5], [23.6, 58.4], [21.0, 60.5], [27.5, 34.3], [30.5, 32.3]].map(function (w) { return { la: w[0], lo: w[1] }; });
+  // the main hub of an airline, for a flight with one stop
+  var HUB = { J2: [40.467, 50.047, 'GYD', 'באקו'], TK: [41.262, 28.742, 'IST', 'איסטנבול'], PC: [40.898, 29.309, 'SAW', 'איסטנבול'], A3: [37.936, 23.947, 'ATH', 'אתונה'], LH: [50.033, 8.570, 'FRA', 'פרנקפורט'], OS: [48.110, 16.570, 'VIE', 'וינה'], LO: [52.166, 20.967, 'WAW', 'ורשה'], LX: [47.458, 8.555, 'ZRH', 'ציריך'], AF: [49.010, 2.548, 'CDG', 'פריז'], KL: [52.310, 4.768, 'AMS', 'אמסטרדם'], BA: [51.470, -0.454, 'LHR', 'לונדון'], AZ: [41.800, 12.239, 'FCO', 'רומא'], SN: [50.901, 4.484, 'BRU', 'בריסל'], FZ: [25.253, 55.364, 'DXB', 'דובאי'], EK: [25.253, 55.364, 'DXB', 'דובאי'], EY: [24.433, 54.651, 'AUH', 'אבו דאבי'], ET: [8.978, 38.799, 'ADD', 'אדיס אבבה'], A9: [41.669, 44.955, 'TBS', 'טביליסי'], KM: [35.857, 14.477, 'MLA', 'מלטה'], RO: [44.571, 26.085, 'OTP', 'בוקרשט'], FB: [42.696, 23.411, 'SOF', 'סופיה'], OU: [45.743, 16.069, 'ZAG', 'זאגרב'], JU: [44.818, 20.309, 'BEG', 'בלגרד'], CY: [34.875, 33.625, 'LCA', 'לרנקה'], UX: [40.472, -3.561, 'MAD', 'מדריד'], IB: [40.472, -3.561, 'MAD', 'מדריד'], TP: [38.774, -9.134, 'LIS', 'ליסבון'], SK: [55.618, 12.656, 'CPH', 'קופנהגן'], AY: [60.317, 24.963, 'HEL', 'הלסינקי'], BT: [56.924, 23.971, 'RIX', 'ריגה'], H2: [44.571, 26.085, 'OTP', 'בוקרשט'] };
+  function inPoly(p, poly) { var x = p.lo, y = p.la, inside = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; } return inside; }
+  function open_(a, b) { var n = Math.max(4, Math.ceil(km(a, b) / 15)); for (var i = 1; i < n; i++) { var p = along(a, b, i / n); for (var k = 0; k < CLOSED.length; k++) if (inPoly(p, CLOSED[k])) return false; } return true; }
+  function closedAt(p) { return CLOSED.some(function (c) { return inPoly(p, c); }); }
+  // shortest way from a to b through the waypoints (Dijkstra), staying out of the closed airspace
+  function wayAround(a, b) {
+    if (open_(a, b) || closedAt(a) || closedAt(b)) return [a, b];
+    var N = [a].concat(WAY.filter(function (w) { return km(w, a) > 30 && km(w, b) > 30; }), [b]), n = N.length, dist = N.map(function () { return Infinity; }), prev = [], done = [];
+    dist[0] = 0;
+    for (var it = 0; it < n; it++) {
+      var u = -1; for (var i = 0; i < n; i++) if (!done[i] && (u < 0 || dist[i] < dist[u])) u = i;
+      if (u < 0 || dist[u] === Infinity) break; done[u] = true; if (u === n - 1) break;
+      for (var v = 0; v < n; v++) { if (done[v]) continue; var w = km(N[u], N[v]); if (dist[u] + w < dist[v] && open_(N[u], N[v])) { dist[v] = dist[u] + w; prev[v] = u; } }
+    }
+    if (dist[n - 1] === Infinity) return [a, b];
+    var out = [], c = n - 1; while (c != null) { out.unshift(N[c]); c = prev[c]; } return out;
+  }
+  // the whole way of a flight, through its hub when it has one stop, as points evenly spread along it
+  function routeOf(A, B, fl) {
+    var h = fl && +fl.tr === 1 && HUB[(fl.air || '').toUpperCase()], hub = h && km({ la: h[0], lo: h[1] }, B) > 80 && km({ la: h[0], lo: h[1] }, A) > 80 ? { la: h[0], lo: h[1], code: h[2], n: h[3] } : null;
+    var stops = hub ? [A, hub, B] : [A, B], pts = [];
+    for (var i = 0; i + 1 < stops.length; i++) { var w = wayAround(stops[i], stops[i + 1]); for (var j = 0; j + 1 < w.length; j++) pts.push([w[j], w[j + 1]]); }
+    // smooth corners a little: each leg is a great circle, densified
+    var dense = []; pts.forEach(function (s) { var n = Math.max(2, Math.ceil(km(s[0], s[1]) / 20)); for (var k = dense.length ? 1 : 0; k <= n; k++) dense.push(along(s[0], s[1], k / n)); });
+    var cum = [0]; for (var q = 1; q < dense.length; q++) cum.push(cum[q - 1] + km(dense[q - 1], dense[q]));
+    var total = cum[cum.length - 1], even = [];
+    for (var e = 0, m = 0; e <= 256; e++) { var d = total * e / 256; while (m < cum.length - 2 && cum[m + 1] < d) m++; var f = cum[m + 1] > cum[m] ? (d - cum[m]) / (cum[m + 1] - cum[m]) : 0; even.push(along(dense[m], dense[m + 1], Math.max(0, Math.min(1, f)))); }
+    return { pts: even, km: total, hub: hub };
+  }
+  function pathAt(F, f) { f = Math.max(0, Math.min(1, f)); var x = f * 256, i = Math.min(255, Math.floor(x)); return along(F.pts[i], F.pts[i + 1], x - i); }
+
   /* ---------- clocks: the departure is in Israel time ---------- */
   function tzOff(tz, date) {
     try {
@@ -308,16 +351,15 @@
   /* ---------- the flight ---------- */
   function flight() {
     var d = J.data, fl = d.flight, A = TLV, B = { la: d.dest.la, lo: d.dest.lo };
-    var dist = km(A, B), mins = +fl.dur > 20 ? +fl.dur : Math.round(dist / 800 * 60 + 30);
-    var dep = ilInstant(fl.date, fl.dep || '10:00'), tz = TZ[(d.dest.code || '').toUpperCase()] || '';
-    var pts = []; for (var i = 0; i <= 256; i++) pts.push(along(A, B, i / 256));
-    var F = J.f = makeFlight(A, B, fl.date, fl.dep, 'Asia/Jerusalem', mins, 'TLV', (d.dest.code || '').toUpperCase(), tz);
+    var tz = TZ[(d.dest.code || '').toUpperCase()] || '';
+    var F = J.f = makeFlight(A, B, fl.date, fl.dep, 'Asia/Jerusalem', fl.dur > 20 ? fl.dur : 0, 'TLV', (d.dest.code || '').toUpperCase(), tz, fl), mins = F.mins, dep = F.dep;
     F.sun = sunStory(F);
     var depIL = clock('Asia/Jerusalem', dep), arr = new Date(dep.getTime() + mins * 6e4);
     var sheet = J.el.querySelector('.jy-sheet');
     sheet.innerHTML = '<div class="jy-pass">'
       + '<div class="hd"><span>HaniaGo · טיסה ל' + esc(d.dest.n) + (fl.no ? ' · ' + esc(fl.no) : '') + '</span><span>' + esc(dayText(dep)) + '</span></div>'
       + '<div class="jy-rt"><div class="ap"><b>TLV</b><span>נתב״ג ' + depIL + '</span></div><div class="trk"><s></s><i>' + PLANE_SVG + '</i></div><div class="ap"><b>' + esc((d.dest.code || '').toUpperCase() || '✈') + '</b><span>' + esc(d.dest.n) + ' ' + (tz ? clock(tz, arr) : clock('Asia/Jerusalem', arr)) + '</span></div></div>'
+      + (F.hub ? '<p class="sun" style="background:#E5F1F3;color:#0B5A66;margin-top:0">🛬 עצירה ב' + esc(F.hub.n) + ' (' + F.hub.code + ') בדרך. הזמן כולל את העצירה.</p>' : '')
       + '<div class="pf" aria-hidden="true"></div>'
       + '<div class="bd"><div class="jy-win" aria-hidden="true"><i class="stars"></i><i class="sunb"></i><i class="cl"></i><i class="cl"></i><i class="cl"></i><i class="gr"></i></div>'
       + '<div class="st"><span class="jy-big" data-k="t"></span><small data-k="t2"></small><b data-k="d"></b><small data-k="u"></small></div></div>'
@@ -331,6 +373,7 @@
     if (ready()) {
       setData('jy-route', line(F.line));
       var a1 = document.createElement('div'); a1.className = 'jy-apt'; a1.textContent = 'TLV'; marker(a1, [A.lo, A.la]);
+      if (F.hub) { var ah = document.createElement('div'); ah.className = 'jy-apt'; ah.style.background = '#fff'; ah.textContent = F.hub.code; marker(ah, [F.hub.lo, F.hub.la]); }
       var a2 = document.createElement('div'); a2.className = 'jy-apt'; a2.textContent = (d.dest.code || '').toUpperCase() || d.dest.n; marker(a2, [B.lo, B.la]);
       var b = new J.ml.LngLatBounds(); F.line.forEach(function (c) { b.extend(c); });
       J.map.setPitch(0); syncPad(); J.map.fitBounds(b, { padding: 36, maxZoom: 5, duration: REDUCE ? 0 : 1600 });
@@ -342,14 +385,14 @@
   function sunStory(F) {
     var prev = null, ev = null, n = 120, up = 0;
     for (var i = 0; i <= n; i++) {
-      var f = i / n, t = new Date(F.dep.getTime() + f * F.mins * 6e4), a = sunAlt(along(F.A, F.B, f), t);
+      var f = i / n, t = new Date(F.dep.getTime() + f * F.mins * 6e4), a = sunAlt(pathAt(F, f), t);
       if (a > 0) up++;
       if (prev != null && !ev && (prev > 0) !== (a > 0)) ev = { set: prev > 0, t: t, f: f };
       prev = a;
     }
     if (ev) {
       // which side of the plane the sun is on: its direction against the plane's heading
-      var pos = along(F.A, F.B, ev.f), hd = bearing(pos, along(F.A, F.B, Math.min(1, ev.f + 0.01))), rel = (bearing(pos, subsolar(ev.t)) - hd + 360) % 360;
+      var pos = pathAt(F, ev.f), hd = bearing(pos, pathAt(F, Math.min(1, ev.f + 0.01))), rel = (bearing(pos, subsolar(ev.t)) - hd + 360) % 360;
       var side = rel < 20 || rel > 340 ? 'קדימה, מול המטוס' : rel < 180 ? 'בצד ימין של המטוס' : 'בצד שמאל של המטוס';
       return (ev.set ? '🌅 שקיעה מהחלון' : '🌄 זריחה מהחלון') + ' בסביבות ' + clock('Asia/Jerusalem', ev.t) + ' (שעון ישראל). השמש תהיה ' + side + (rel < 20 || rel > 340 ? '.' : ': כדאי לבקש מושב ליד חלון בצד הזה.');
     }
@@ -378,7 +421,7 @@
   // the plane at a fraction of the flight: the map, the pass and the window
   function at(p, force) {
     var F = J.f; if (!F) return;
-    var pos = along(F.A, F.B, p), nxt = along(F.A, F.B, Math.min(1, p + 0.004)), prv = along(F.A, F.B, Math.max(0, p - 0.004));
+    var pos = pathAt(F, p), nxt = pathAt(F, Math.min(1, p + 0.004)), prv = pathAt(F, Math.max(0, p - 0.004));
     var hd = bearing(p < 1 ? pos : prv, p < 1 ? nxt : pos), t = new Date(F.dep.getTime() + p * F.mins * 6e4);
     F.pos = pos;
     if (ready()) {
@@ -630,9 +673,9 @@
     var s = Math.max(w / im.width, h / im.height) * (zoom || 1), dw = im.width * s, dh = im.height * s;
     g.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   }
-  function makeFlight(A, B, date, dep, depTz, mins, cA, cB, tz) {
-    var dist = km(A, B), pts = []; for (var i = 0; i <= 256; i++) pts.push(along(A, B, i / 256));
-    return { A: A, B: B, dist: dist, mins: +mins > 20 ? +mins : Math.round(dist / 800 * 60 + 30), dep: ilInstant(date, dep || '10:00', depTz), tz: tz, guess: !dep, line: lineOf(pts), pts: pts, p: 0, playing: false, follow: true, nightAt: -1, under: '', nearN: '', cA: cA, cB: cB };
+  function makeFlight(A, B, date, dep, depTz, mins, cA, cB, tz, fl) {
+    var r = routeOf(A, B, fl), dist = r.km, pts = r.pts;
+    return { hub: r.hub, A: A, B: B, dist: dist, mins: +mins > 20 ? +mins : Math.round(dist / 800 * 60 + 30), dep: ilInstant(date, dep || '10:00', depTz), tz: tz, guess: !dep, line: lineOf(pts), pts: pts, p: 0, playing: false, follow: true, nightAt: -1, under: '', nearN: '', cA: cA, cB: cB };
   }
 
   function record() {
@@ -680,14 +723,14 @@
     // the scenes
     var S = [], F1 = null, F2 = null, dstName = (air[code] && air[code].title) || ('נמל התעופה של ' + d.dest.n), tlvName = (air.TLV && air.TLV.title) || 'נמל התעופה בן גוריון';
     if (fl) {
-      F1 = makeFlight(TLV, { la: d.dest.la, lo: d.dest.lo }, fl.date, fl.dep, 'Asia/Jerusalem', fl.dur, 'TLV', code, tz);
+      F1 = makeFlight(TLV, { la: d.dest.la, lo: d.dest.lo }, fl.date, fl.dep, 'Asia/Jerusalem', fl.dur, 'TLV', code, tz, fl);
       S.push({ k: 'photo', ms: 2800, im: imgs.tlv, ph: air.TLV, t: 'יוצאים לדרך! ✈️', s: tlvName + ', ' + dayText(F1.dep), icon: '🧳' });
       S.push({ k: 'fly', ms: 10500, F: F1, t: 'טסים ל' + d.dest.n + '! ✈️' });
       S.push({ k: 'photo', ms: 2800, im: imgs.dst || imgs.city, ph: imgs.dst ? air[code] : J.city, t: 'נחתנו ב' + d.dest.n + '! 🎉', s: imgs.dst ? dstName : d.dest.n, icon: '🛬' });
     } else S.push({ k: 'photo', ms: 3000, im: imgs.city, ph: J.city, t: 'יוצאים לטיול ב' + d.dest.n + '! 🚗', s: d.days.length + ' ימים', icon: '🗺️' });
     dayList.forEach(function (dl) { S.push({ k: 'day', ms: 900 + dl.stops.length * 2100, dl: dl }); });
     if (fl && fl.ret) {
-      F2 = makeFlight({ la: d.dest.la, lo: d.dest.lo }, TLV, fl.ret.date, fl.ret.dep || '18:00', tz || 'Asia/Jerusalem', fl.dur, code, 'TLV', tz);
+      F2 = makeFlight({ la: d.dest.la, lo: d.dest.lo }, TLV, fl.ret.date, fl.ret.dep || '18:00', tz || 'Asia/Jerusalem', fl.dur, code, 'TLV', tz, fl);
       S.push({ k: 'photo', ms: 2400, im: imgs.dst || imgs.city, ph: imgs.dst ? air[code] : J.city, t: 'חוזרים הביתה', s: (imgs.dst ? dstName : d.dest.n) + ', ' + dayText(F2.dep), icon: '🧳' });
       S.push({ k: 'fly', ms: 8500, F: F2, t: 'טסים הביתה ✈️' });
       S.push({ k: 'photo', ms: 3400, im: imgs.tlv, ph: air.TLV, t: 'ברוכים השבים! 🏠', s: tlvName, icon: '🏠', end: true });
@@ -699,7 +742,7 @@
     var maps = S.filter(function (x) { return x.k !== 'photo'; });
     for (var w = 0; w < maps.length && live(); w++) {
       await prep(maps[w], 6000);
-      if (maps[w].k === 'fly') for (var q = 0; q <= 4 && live(); q++) { var pp = along(maps[w].F.A, maps[w].F.B, q / 4); J.map.jumpTo({ center: [pp.lo, pp.la], zoom: 3.4, pitch: 30 }); await idle(3000); }
+      if (maps[w].k === 'fly') for (var q = 0; q <= 4 && live(); q++) { var pp = pathAt(maps[w].F, q / 4); J.map.jumpTo({ center: [pp.lo, pp.la], zoom: 3.4, pitch: 30 }); await idle(3000); }
       barTo((w + 1) / maps.length * 0.15);
     }
     if (!live()) return;
@@ -785,7 +828,7 @@
   }
   function paintFlight(g, F, p, title) {
     var W = V.W, H = V.H, d = J.data, k = mapImage(g);
-    [[F.A, F.cA], [F.B, F.cB]].forEach(function (a) { var q = J.map.project([a[0].lo, a[0].la]); badge(g, q.x * k, q.y * k - 30, a[1] || d.dest.n, '#F2B01E', '#14202A', 26); });
+    [[F.A, F.cA], [F.B, F.cB]].concat(F.hub ? [[F.hub, F.hub.code]] : []).forEach(function (a) { var q = J.map.project([a[0].lo, a[0].la]); badge(g, q.x * k, q.y * k - 30, a[1] || d.dest.n, '#F2B01E', '#14202A', 26); });
     var top = g.createLinearGradient(0, 0, 0, 260); top.addColorStop(0, 'rgba(6,19,29,.88)'); top.addColorStop(1, 'rgba(6,19,29,0)'); g.fillStyle = top; g.fillRect(0, 0, W, 260);
     g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 58px ' + FONT; g.fillText(title, W - 44, 104);
     g.font = '600 30px ' + FONT; g.fillStyle = '#CFE6EC'; g.fillText(dayText(F.dep) + ', ' + num(F.dist) + ' ק״מ, ' + dur(F.mins), W - 44, 152);
@@ -888,5 +931,5 @@
     sheet.querySelectorAll('[data-a="back"]').forEach(function (b) { b.onclick = function () { go(to, true); }; });
   }
 
-  window.HaniaJourney = { open: open, close: close, _t: { along: along, km: km, bearing: bearing, subsolar: subsolar, sunAlt: sunAlt, nightPoly: nightPoly, ilInstant: ilInstant, tzOff: tzOff, legText: legText, lineOf: lineOf } };
+  window.HaniaJourney = { open: open, close: close, _t: { routeOf: routeOf, wayAround: wayAround, closedAt: closedAt, along: along, km: km, bearing: bearing, subsolar: subsolar, sunAlt: sunAlt, nightPoly: nightPoly, ilInstant: ilInstant, tzOff: tzOff, legText: legText, lineOf: lineOf } };
 })();
