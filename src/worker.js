@@ -471,12 +471,14 @@ export function mapWhere(j) {
   const a = j.address || {}, city = a.city || a.town || a.village || a.municipality || a.county || '';
   const airport = j.category === 'aeroway' || !!a.aeroway;
   const name = (airport ? a.aeroway || j.name : j.name) || a.tourism || a.attraction || a.historic || a.leisure || a.amenity || a.suburb || a.neighbourhood || a.quarter || a.road || city;
-  return { found: !!(name || city), name: String(name || '').slice(0, 60), city: String(city).slice(0, 60), country: String(a.country || '').slice(0, 40), cc: String(a.country_code || '').toUpperCase().slice(0, 2), airport };
+  // the area around a point (where to stay): the square, neighbourhood or street, never a shop or a bar
+  const area = a.square || a.neighbourhood || a.quarter || a.suburb || a.city_district || a.road || '';
+  return { found: !!(name || city), name: String(name || '').slice(0, 60), area: String(area).slice(0, 60), city: String(city).slice(0, 60), country: String(a.country || '').slice(0, 40), cc: String(a.country_code || '').toUpperCase().slice(0, 2), airport };
 }
 async function getWhere(req, env, url) {
   const la = num(url.searchParams.get('la')), lo = num(url.searchParams.get('lo'));
   if (la == null || lo == null || Math.abs(la) > 90 || Math.abs(lo) > 180) return json({ found: false }, 400);
-  const k = 'wh1:' + la.toFixed(3) + ',' + lo.toFixed(3), hit = await cacheGet(env, k); if (hit) return json(hit);
+  const k = 'wh2:' + la.toFixed(3) + ',' + lo.toFixed(3), hit = await cacheGet(env, k); if (hit) return json(hit);
   if (await bump(env, 'geo:' + today()) > 2000) return json({ found: false, reason: 'limit' });
   let j = null;
   try { const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=' + la.toFixed(5) + '&lon=' + lo.toFixed(5), { headers: { 'user-agent': 'HaniaGo/1.0 (https://go.hania360.com)', 'accept-language': 'he,en' } }); j = r.ok ? await r.json() : null; } catch { j = null; }

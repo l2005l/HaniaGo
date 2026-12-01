@@ -73,9 +73,9 @@
         (res.groups || []).forEach(function (g) {
           if (!g.pts || !g.pts.length) return;
           var n = nearest(best, g);
-          g.pts.forEach(function (p) { var far = km(best, p) > 3.5; mk(el('st-dot' + (far ? ' far' : ''), esc(g.icon || '📍'), p.n + ' · ' + g.label), [p.lo, p.la]); if (!far && g.mode !== 'trip') bounds.extend([p.lo, p.la]); });
+          g.pts.forEach(function (p) { var far = km(best, p) > 3.5; mk(el('st-dot' + (far ? ' far' : ''), esc(g.icon || '📍'), p.n + ' · ' + g.label), [p.lo, p.la]); });
           if (n && n.d < 4) {
-            bounds.extend([n.p.lo, n.p.la]);
+            if (n.d < 1.3) bounds.extend([n.p.lo, n.p.la]);
             lines.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[best.lo, best.la], [n.p.lo, n.p.la]] }, properties: {} });
             var h = (res.here || []).filter(function (x) { return x.k === g.key; })[0];
             if (h && n.d > 0.08) mk(el('st-min', esc(g.icon || '') + ' ' + h.min + ' דק׳', 'הליכה ל' + n.p.n), [(best.lo + n.p.lo) / 2, (best.la + n.p.la) / 2]);
