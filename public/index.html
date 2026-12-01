@@ -413,11 +413,11 @@ function journeyCard(kind){var d=D(),fl=kind==='flight',to=fl?'flight':String(S.
  return '<div class="card jcard"><div class="jc-art" aria-hidden="true">'+art+'</div><div><h3>'+(fl?'הטיסה שלכם על הגלובוס':'המסלול בתנועה')+'</h3><p class="note">'+(fl?'המטוס בדרך ל'+esc(d.n)+', מה רואים מהחלון ומתי שוקעת השמש. אחרי הנחיתה ממשיכים למסלול.':'כל יום על המפה: הקו מתקדם מעצירה לעצירה, עם תמונה של כל מקום.')+'</p></div><button class="pri" data-act="journey" data-to="'+to+'">'+(fl?'לצפייה בטיסה':'לצפייה במסלול')+'</button></div>'}
 function journeyData(to){var d=D(),days=dayOptions(),first=!multi()||!(S.legI||0);
  return {dest:{n:d.n,code:d.code||'',la:+d.hotel.la,lo:+d.hotel.lo},hotel:{n:d.hotel.n,la:+d.hotel.la,lo:+d.hotel.lo},car:!!S.car,
-  flight:d.abroad&&first?{dep:S.fDep||'',date:tripStart()||'',dur:+d.dur||0,no:S.ticketNo||'',ret:multi()?null:{date:addDays(tripStart(),tripNights())||'',dep:S.rDep||''}}:null,start:to,
+  flight:d.abroad&&first?{dep:S.fDep||'',date:tripStart()||'',dur:+d.dur||0,no:S.ticketNo||'',tr:+S.fTr||0,air:S.fAir||String(S.ticketNo||'').slice(0,2).toUpperCase(),ret:multi()?null:{date:addDays(tripStart(),tripNights())||'',dep:S.rDep||''}}:null,start:to,
   days:days.map(function(day,i){var c=day.chosen||day.opts.filter(function(o){return o.k===day.sel})[0],st=(c&&c.stops)||[],tl=[];try{tl=timeline(i,st)}catch(e){}
    return {label:dayLabel(i),short:'יום '+(i+1+legOff()),stops:st.filter(function(s){return !s.own&&s.la!=null}).map(function(s){var j=-1;tl.forEach(function(x,k){if(x.stop===s&&j<0)j=k});
     return {n:s.n,la:+s.la,lo:+s.lo,t:j>=0?hm(tl[j].t):(s.t||''),rec:s.rec||'',note:s.note||''}})}})}}
-var JYS=0;function openJourney(to){var go=function(){try{window.HaniaJourney.open(journeyData(to))}catch(e){}};if(window.HaniaJourney)return go();if(JYS)return;JYS=document.createElement('script');JYS.src='/journey.js?v=8';JYS.onload=go;JYS.onerror=function(){JYS=0};document.head.appendChild(JYS)}
+var JYS=0;function openJourney(to){var go=function(){try{window.HaniaJourney.open(journeyData(to))}catch(e){}};if(window.HaniaJourney)return go();if(JYS)return;JYS=document.createElement('script');JYS.src='/journey.js?v=9';JYS.onload=go;JYS.onerror=function(){JYS=0};document.head.appendChild(JYS)}
 function photoHtml(s,d){if(s.own||s.mine)return '';loadPhoto(s,d);var x=PH[s.n];return x&&x.u?'<a href="'+esc(x.p)+'" target="_blank" rel="noopener"><img src="'+esc(x.u)+'" alt="'+esc(s.n)+'" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block" onerror="this.parentNode.style.display=\'none\'"></a><p class="note" style="margin-top:2px">תמונה: ויקיפדיה</p>':''}
 
 /* ---- live trip mode: one cheap location check when the app is open on a trip day, never in the background ---- */
@@ -1005,7 +1005,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[data-par
  else if(act==='poppick'){var pp=POP[+b.dataset.i];if(pp)mkDest({name:pp[0],code:pp[1]})}
  else if(act==='apprg')api('POST','/api/admin/approve',{ids:b.dataset.ids.split(','),status:b.dataset.v}).then(loadAdmin).catch(function(){});
  else if(act==='wcopy'){var ta=document.getElementById('wrapTxt'),ok=function(){S.shMsg='הסיכום הועתק.';render(1)},sel=function(){S.shMsg='ההעתקה נחסמה. הטקסט מסומן, אפשר להעתיק אותו ידנית.';render(1);var t2=document.getElementById('wrapTxt');if(t2&&t2.select)t2.select()};try{navigator.clipboard.writeText(ta.value).then(ok,sel)}catch(x){sel()}}
- else if(act==='flpick'){ev('flight_pick');var f=flSorted()[+b.dataset.i];if(f){S.fDep=f.dep;S.fPrice=f.price;S.ticketNo=f.airline+f.number;render(1)}}
+ else if(act==='flpick'){ev('flight_pick');var f=flSorted()[+b.dataset.i];if(f){S.fDep=f.dep;S.fPrice=f.price;S.ticketNo=f.airline+f.number;S.fTr=+f.transfers||0;S.fAir=f.airline||'';render(1)}}
  else if(act==='admin'){ADMIN=(S.admKey||'').trim();S.admKey='';try{localStorage.setItem('haniago_admin',ADMIN)}catch(x){}loadAdmin()}
  else if(act==='rtre'){RT.k='';RT.fresh=1;render(1)}});
 async function pullTrip(){try{var j=await api('GET','/api/trip');if(j&&j.state&&j.state!==dbLast){var o=JSON.parse(j.state),tab=S.tab,pd=S.pday,lfn=S.famName,lf=S.fam,tn=S.ticketNo,tc=S.ticketCode,rn=S.rNo;for(var k in o)S[k]=o[k];S.tab=tab;S.pday=pd;S.famName=lfn;S.ticketNo=tn;S.ticketCode=tc;S.rNo=rn;S.fam.forEach(function(m,i){if(lf[i]&&lf[i].n)m.n=lf[i].n});S.busy=false;S.fbMsg='';for(var ck in S.custom||{})DEST[ck]=S.custom[ck];dbLast=j.state;return true}}catch(e){}return false}
