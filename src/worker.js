@@ -4,6 +4,7 @@ import { okEndpoint, vapid, wake, subId, ilNow, dueMessage, cleanTrip, placeOn }
 import { listAlerts, createAlert, deleteAlert, syncEndpoint, runAlerts, takeAlertMessage } from './alerts.js';
 import { destPage, indexPage, sitemap } from './pages.js';
 import { photosApi, imgApi } from './photos.js';
+import { postStay } from './stay.js';
 // HaniaGo API. Every external data source is optional: without its key the
 // endpoint answers {available:false} and the app falls back to its own estimate.
 const TOPICS = ['תורים', 'עגלה', 'חום', 'מחיר', 'בטיחות', 'גיל', 'אוכל', 'כללי'];
@@ -165,7 +166,7 @@ async function postClick(req, env) {
 }
 
 /* ---- anonymous usage counters: one number per event per day, no device and no trip details ---- */
-const EVENTS = ['open', 'journey_flight', 'journey_day', 'welcome', 'start', 'tab_family', 'tab_flight', 'tab_leave', 'tab_plan', 'tab_money', 'tab_share', 'tab_community', 'flight_pick', 'day_ok', 'plan_mine', 'my_hotel', 'share_in', 'together', 'from_save', 'new_trip', 'uv_day', 'uv_month', 'uv_new', 'ics', 'view_make', 'view_open', 'view_adopt', 'ready_trip', 'src_whatsapp', 'src_facebook', 'src_instagram', 'src_telegram', 'src_hania360', 'src_save', 'src_page', 'src_video', 'src_other', 'video_make', 'video_share', 'push_on', 'cam_guide', 'offline_ok', 'tix_open', 'late', 'live_on', 'price_alert'];
+const EVENTS = ['open', 'journey_flight', 'journey_day', 'welcome', 'start', 'tab_family', 'tab_flight', 'tab_leave', 'tab_plan', 'tab_money', 'tab_share', 'tab_community', 'flight_pick', 'day_ok', 'plan_mine', 'my_hotel', 'share_in', 'together', 'from_save', 'new_trip', 'uv_day', 'uv_month', 'uv_new', 'ics', 'view_make', 'view_open', 'view_adopt', 'ready_trip', 'src_whatsapp', 'src_facebook', 'src_instagram', 'src_telegram', 'src_hania360', 'src_save', 'src_page', 'src_video', 'src_other', 'video_make', 'video_share', 'push_on', 'cam_guide', 'offline_ok', 'tix_open', 'late', 'live_on', 'price_alert', 'stay_find'];
 async function postEvent(req, env) {
   const b = await req.json().catch(() => null), e = str(b && b.e, 30);
   if (!EVENTS.includes(e)) return bad('event');
@@ -521,7 +522,7 @@ const ROUTES = {
   'GET /api/account/summary': accountSummary, 'OPTIONS /api/account/summary': summaryPreflight,
   'GET /api/trip': getTrip, 'PUT /api/trip': putTrip, 'POST /api/share': postShare, 'GET /api/share': getShare, 'GET /api/reports': getReports, 'POST /api/reports': postReport,
   'GET /api/admin/queue': adminQueue, 'POST /api/admin/approve': adminApprove, 'POST /api/click': postClick, 'POST /api/ev': postEvent,
-  'GET /api/flights': getFlights, 'GET /api/route': getRoute, 'GET /api/train': getTrain, 'POST /api/dest': postDest, 'GET /api/places': getPlaces, 'GET /api/offers': getOffers, 'GET /api/geo': getGeo, 'GET /api/destlist': getDestList, 'GET /api/resolve': getResolve, 'GET /api/push/key': pushKey, 'POST /api/push/sub': pushSub, 'POST /api/push/unsub': pushUnsub, 'POST /api/push/msg': pushMsg, 'POST /api/push/test': pushTest, 'GET /api/where': getWhere, 'GET /api/weather': getWeather, 'GET /api/fx': getFx, 'POST /api/notes': postNotes,
+  'POST /api/stay': (req, env) => postStay(req, env, { askJson, cacheGet, cachePut, bump, json, bad }), 'GET /api/flights': getFlights, 'GET /api/route': getRoute, 'GET /api/train': getTrain, 'POST /api/dest': postDest, 'GET /api/places': getPlaces, 'GET /api/offers': getOffers, 'GET /api/geo': getGeo, 'GET /api/destlist': getDestList, 'GET /api/resolve': getResolve, 'GET /api/push/key': pushKey, 'POST /api/push/sub': pushSub, 'POST /api/push/unsub': pushUnsub, 'POST /api/push/msg': pushMsg, 'POST /api/push/test': pushTest, 'GET /api/where': getWhere, 'GET /api/weather': getWeather, 'GET /api/fx': getFx, 'POST /api/notes': postNotes,
   'GET /api/alerts': listAlerts, 'POST /api/alerts': (req, env) => createAlert(req, env), 'POST /api/alerts/delete': deleteAlert, 'POST /api/alerts/endpoint': syncEndpoint,
 };
 export { NOTES };
