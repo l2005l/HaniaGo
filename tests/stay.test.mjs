@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bestSpot, rankHotels, km, walkMin, groupCost, parseStars, photonPts, overpassHotels, postStay } from '../src/stay.js';
+import { wantMode, firstFull, bestSpot, rankHotels, km, walkMin, groupCost, parseStars, photonPts, overpassHotels, postStay } from '../src/stay.js';
 
 const VIE = { la: 48.2085, lo: 16.3721 };
 const trip = [['סטפנסדום', 48.2084, 16.3731], ['שנברון', 48.1845, 16.3122], ['פרטר', 48.2166, 16.3958], ['בלוודר', 48.1915, 16.3809], ['הופבורג', 48.2065, 16.3655], ['רובע המוזיאונים', 48.2034, 16.3584], ['נאשמרקט', 48.1984, 16.3626]].map(([n, la, lo]) => ({ n, la, lo }));
@@ -55,7 +55,7 @@ test('parsing map answers', () => {
 test('the endpoint: wishes become map points, the AI never gives coordinates', async () => {
   const cache = new Map(), asked = [];
   const h = {
-    askJson: async (env, sys, input) => { asked.push(input); return input === 'זארה' ? { label: 'זארה', icon: '🛍️', mode: 'any', search: ['Zara'], places: [] } : { none: true }; },
+    askJson: async (env, sys, input) => { asked.push(input); const l = JSON.parse(input); return { wants: l.map((t) => (t === 'זארה' ? { label: 'זארה', icon: '🛍️', mode: 'many', search: ['Zara'], places: [] } : { none: true })) }; },
     cacheGet: async (env, k) => cache.get(k) || null, cachePut: async (env, k, v) => { cache.set(k, v); }, bump: async () => 1,
     json: (b, s = 200) => new Response(JSON.stringify(b), { status: s }), bad: (m) => new Response(JSON.stringify({ error: m }), { status: 400 }),
   };
@@ -68,7 +68,8 @@ test('the endpoint: wishes become map points, the AI never gives coordinates', a
   try {
     const req = (b) => new Request('https://go.test/api/stay', { method: 'POST', body: JSON.stringify(b) });
     const j = await (await postStay(req({ city: 'Vienna', la: VIE.la, lo: VIE.lo, stars: 4, trip, want: ['זארה', 'משהו שלא קיים', 'זארה'] }), {}, h)).json();
-    assert.deepEqual(asked, ['זארה', 'משהו שלא קיים']);
+    assert.deepEqual(asked, ['["זארה","משהו שלא קיים"]']); // one AI call for all the wishes
+    assert.equal(j.groups[1].mode, 'many');
     assert.equal(j.groups.length, 3);
     assert.equal(j.groups[1].pts.length, 4); // the three branches and Zara Home, not "Other"
     assert.equal(j.groups[2].none, true);
@@ -79,4 +80,13 @@ test('the endpoint: wishes become map points, the AI never gives coordinates', a
     assert.ok(calls - n <= 2, 'the wish is cached');
     assert.equal((await postStay(req({ city: '', la: 1, lo: 1 }), {}, h)).status, 400);
   } finally { globalThis.fetch = real; }
+});
+
+test('mode: a mall is one place, markets are several', async () => {
+  assert.equal(wantMode('קניון או מרכז קניות', 'many'), 'any');
+  assert.equal(wantMode('שווקי חג המולד', 'any'), 'many');
+  assert.equal(wantMode('Zara', 'many'), 'many');
+  assert.equal(wantMode('Zara', 'any'), 'any');
+  assert.deepEqual(await firstFull([Promise.resolve([]), new Promise((r) => setTimeout(() => r([1]), 10))]), [1]);
+  assert.deepEqual(await firstFull([Promise.resolve([]), Promise.reject(new Error('x'))]), []);
 });

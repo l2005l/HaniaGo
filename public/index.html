@@ -903,7 +903,7 @@ function stayCard(d){var st=stSt(),r=STR.res&&STR.k.indexOf(S.dest+'|')===0?STR.
   +'<b class="stl">קרוב ל…</b><div class="row stw">'+chip(st.trip,'sttrip','','🗺️ מקומות הטיול'+(n?' ('+n+')':''))+pre.map(function(w){return chip(st.want.indexOf(w[1])>=0,'stw',w[1],w[0]+' '+w[1])}).join('')+own.map(function(w){return chip(true,'stw',w,'📍 '+esc(w)+' <span aria-hidden="true">✕</span>')}).join('')+'</div>'
   +(st.want.length<5?'<div class="row"><input id="stx" class="grow" data-live="stText" value="'+esc(S.stText||'')+'" placeholder="עוד משהו? למשל: זארה, פרימרק, רחוב הקניות" aria-label="מקום נוסף שחשוב שיהיה קרוב" enterkeyhint="done"><button data-act="stadd">הוספה</button></div>':'')
   +(st.want.indexOf(STW[2][1])>=0?'<p class="note">בשבת הולכים ברגל, אז בית הכנסת מקבל משקל גבוה בחישוב.</p>':'')
-  +'<button class="pri" data-act="stgo"'+(STR.busy?' aria-busy="true"':'')+'>'+(STR.busy?'<i class="spin" aria-hidden="true"></i> מחפש את האזור במפה…':r?'חישוב מחדש':'מצא לי את האזור')+'</button>'
+  +'<button class="pri" data-act="stgo"'+(STR.busy?' aria-busy="true"':'')+'>'+(STR.busy?'<i class="spin" aria-hidden="true"></i> <span id="stst">'+stStage()+'</span>':r?'חישוב מחדש':'מצא לי את האזור')+'</button>'
   +(STR.msg?'<p class="err" role="alert">'+esc(STR.msg)+'</p>':'');
  if(!r)return h+'</div>';
  var G={};r.groups.forEach(function(g){G[g.key]=g});
@@ -918,9 +918,11 @@ function stayCard(d){var st=stSt(),r=STR.res&&STR.k.indexOf(S.dest+'|')===0?STR.
  h+='<div class="row"><a class="btn grow" target="_blank" rel="noopener" href="https://www.google.com/maps/search/hotels/@'+r.best.la+','+r.best.lo+',16z?hl=iw">כל המלונות באזור במפה</a><a class="btn grow" data-partner="booking" target="_blank" rel="noopener" href="'+stBook(d,enName(d),+st.stars)+'">Booking'+(+st.stars?' ברמה שבחרתם':'')+'</a></div>'
   +'<p class="note">זמני ההליכה משוערים (קו ישר ועוד רבע, בקצב של משפחה). המיקומים והדירוג מגיעים מהמפה הפתוחה OpenStreetMap, והדירוג לא תמיד קיים. כדאי לבדוק בהזמנה.</p>';
  return h+'</div>'}
+var STSTAGE=[[0,'מבין מה ביקשתם…'],[5,'מחפש כל מקום במפה…'],[14,'מחשב את האזור עם הכי מעט הליכה…'],[26,'בפעם הראשונה בעיר זה לוקח קצת יותר…'],[50,'עוד רגע…']],STTM=0;
+function stStage(){var t=(Date.now()-(STR.t0||Date.now()))/1000,x=STSTAGE[0][1];STSTAGE.forEach(function(s){if(t>=s[0])x=s[1]});return x}
 function stayGo(){var d=D(),st=stSt();if(STR.busy)return;var trip=st.trip?stayTrip():[];if(!trip.length&&!st.want.length){STR.msg='בחרו לפחות דבר אחד שחשוב שיהיה קרוב.';return render(1)}
  var c=DEST[S.dest]&&DEST[S.dest].hotel||d.hotel,k=S.dest+'|'+st.stars+'|'+st.trip+'|'+st.want.join(',')+'|'+trip.length;
- STR.busy=true;STR.msg='';render(1);ev('stay_find');
+ STR.busy=true;STR.t0=Date.now();STR.msg='';render(1);ev('stay_find');clearInterval(STTM);STTM=setInterval(function(){var e=document.getElementById('stst');if(!STR.busy)return clearInterval(STTM);if(e)e.textContent=stStage()},1000);
  api('POST','/api/stay',{city:enName(d),la:c.la,lo:c.lo,stars:+st.stars,trip:trip,want:st.want}).then(function(j){STR.busy=false;
   if(j&&j.best){STR.k=k;STR.res=j;STR.pick=-1;STR.where='';api('GET','/api/where?la='+j.best.la+'&lo='+j.best.lo).then(function(w){if(STR.res===j&&w&&w.found&&w.name){STR.where=w.name;soft()}}).catch(function(){})}
   else STR.msg=j&&j.error==='nothing'?'לא מצאנו במפה אף אחד מהמקומות. נסו לכתוב אחרת או באנגלית.':'החיפוש לא הצליח. נסו שוב בעוד רגע.';
@@ -929,7 +931,7 @@ function stayGo(){var d=D(),st=stSt();if(STR.busy)return;var trip=st.trip?stayTr
 function stayAfter(){var ph=document.getElementById('stmap');if(!ph||!STR.res)return;
  if(!STMAP||STMAP._k!==STR.k||STMAP._r!==STR.res){STMAP=document.createElement('div');STMAP.className='st-map';STMAP.id='stmap';STMAP.setAttribute('aria-label',ph.getAttribute('aria-label'));STMAP._k=STR.k;STMAP._r=STR.res;STMAP._new=1}
  ph.replaceWith(STMAP);if(!STMAP._new)return;STMAP._new=0;var box=STMAP,res=STR.res,go=function(){window.HaniaStay.draw(box,res,{key:STR.k+'#'+res.best.la,onPick:function(i){STR.pick=i;document.querySelectorAll('.sth li').forEach(function(li,j){li.classList.toggle('on',j===i)});var li=document.getElementById('sth'+i);if(li)li.scrollIntoView({behavior:'smooth',block:'nearest'})}})};
- if(window.HaniaStay)return go();if(STJS)return;STJS=document.createElement('script');STJS.src='/stay.js?v=1';STJS.onload=function(){STJS=0;go()};STJS.onerror=function(){STJS=0};document.head.appendChild(STJS)}
+ if(window.HaniaStay)return go();if(STJS)return;STJS=document.createElement('script');STJS.src='/stay.js?v=2';STJS.onload=function(){STJS=0;go()};STJS.onerror=function(){STJS=0};document.head.appendChild(STJS)}
 function setMyHotel(){var n=(S.mhName||'').trim().slice(0,500),d=D();if(!n||S.mhBusy)return;S.mhBusy=true;S.mhMsg='';S.mhOpts=null;render(1);var link=/^https?:\/\//i.test(n);
  geo(n,d).then(function(j){S.mhBusy=false;if(j&&j.found&&link){S.myHotel={dest:S.dest,n:'המלון שלכם',la:j.la,lo:j.lo,label:j.label,p:+S.mhPrice||0};S.mhName='';S.mhPrice=''}
   else if(j&&j.found)S.mhOpts={dest:S.dest,q:n.slice(0,80),list:j.opts&&j.opts.length?j.opts:[{la:j.la,lo:j.lo,label:j.label}]};
