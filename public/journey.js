@@ -730,7 +730,7 @@
     } else S.push({ k: 'photo', ms: 3000, im: imgs.city, ph: J.city, t: 'יוצאים לטיול ב' + d.dest.n + '! 🚗', s: d.days.length + ' ימים', icon: '🗺️' });
     dayList.forEach(function (dl) { S.push({ k: 'day', ms: 900 + dl.stops.length * 2100, dl: dl }); });
     if (fl && fl.ret) {
-      F2 = makeFlight({ la: d.dest.la, lo: d.dest.lo }, TLV, fl.ret.date, fl.ret.dep || '18:00', tz || 'Asia/Jerusalem', fl.dur, code, 'TLV', tz, fl);
+      F2 = makeFlight({ la: d.dest.la, lo: d.dest.lo }, TLV, fl.ret.date, fl.ret.dep || '18:00', tz || 'Asia/Jerusalem', fl.ret.dur || fl.dur, code, 'TLV', tz, fl.ret.air ? fl.ret : fl);
       S.push({ k: 'photo', ms: 2400, im: imgs.dst || imgs.city, ph: imgs.dst ? air[code] : J.city, t: 'חוזרים הביתה', s: (imgs.dst ? dstName : d.dest.n) + ', ' + dayText(F2.dep), icon: '🧳' });
       S.push({ k: 'fly', ms: 8500, F: F2, t: 'טסים הביתה ✈️' });
       S.push({ k: 'photo', ms: 3400, im: imgs.tlv, ph: air.TLV, t: 'ברוכים השבים! 🏠', s: tlvName, icon: '🏠', end: true });

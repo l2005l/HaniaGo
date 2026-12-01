@@ -412,3 +412,16 @@ test('multi-stop rain looks at the stop you sleep in that night', async () => {
   assert.deepEqual(placeOn(t, 6), { la: 50.85, lo: 4.35 });
   assert.deepEqual(placeOn(cleanTrip({ date: '2026-11-10', la: 1, lo: 2 }), 4), { la: 1, lo: 2 });
 });
+
+test('flights home: from the destination to Tel Aviv, one way, cached apart from the way there', async () => {
+  const env = { DB: fakeD1(), TRAVELPAYOUTS_TOKEN: 't' }, seen = [], real = globalThis.fetch;
+  globalThis.fetch = async (u) => { seen.push(new URL(String(u)).searchParams); return new Response(JSON.stringify({ success: true, data: [{ departure_at: '2026-12-24T16:05:00+01:00', price: 612, airline: 'AZ', flight_number: '808', transfers: 0, duration_to: 205, link: '/x' }] })); };
+  try {
+    const j = await (await call(env, 'GET', '/api/flights?back=1&dest=FCO&date=2026-12-24&ret=2026-12-30')).json();
+    const q = seen[0];
+    assert.equal(q.get('origin'), 'FCO'); assert.equal(q.get('destination'), 'TLV'); assert.equal(q.get('one_way'), 'true'); assert.equal(q.get('return_at'), null);
+    assert.deepEqual([j.flights[0].dep, j.flights[0].date, j.flights[0].airline + j.flights[0].number], ['16:05', '2026-12-24', 'AZ808']);
+    await call(env, 'GET', '/api/flights?dest=FCO&date=2026-12-24');
+    assert.equal(seen.length, 2); assert.equal(seen[1].get('origin'), 'TLV');
+  } finally { globalThis.fetch = real; }
+});
