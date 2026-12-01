@@ -58,7 +58,9 @@ async function askJson(env, system, input) {
   const messages = [{ role: 'system', content: system + '\nReply with one JSON object only.' }, { role: 'user', content: input }];
   const text = (out) => out && (out.response ?? (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content));
   try {
-    const j = looseJson(text(await env.AI.run(AI_MODEL, { messages, max_tokens: 5000 })));
+    // no thinking: the answer is a JSON record, and thinking made every call take a minute or more
+    const slow = new Promise((ok) => setTimeout(() => ok(null), 40000));
+    const j = looseJson(text(await Promise.race([env.AI.run(AI_MODEL, { messages, max_tokens: 5000, chat_template_kwargs: { enable_thinking: false } }), slow])));
     if (j) return j;
   } catch {}
   try {
