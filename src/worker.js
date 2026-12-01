@@ -190,12 +190,12 @@ export function mapFlights(data, marker = '') {
     .filter((f) => { const k = f.airline + f.number + f.dep; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 async function getFlights(req, env, url) {
-  const dest = str(url.searchParams.get('dest'), 3).toUpperCase(), date = str(url.searchParams.get('date'), 10), ret = str(url.searchParams.get('ret'), 10), direct = url.searchParams.get('direct') === '1';
+  const dest = str(url.searchParams.get('dest'), 3).toUpperCase(), date = str(url.searchParams.get('date'), 10), back = url.searchParams.get('back') === '1', ret = back ? '' : str(url.searchParams.get('ret'), 10), direct = url.searchParams.get('direct') === '1';
   if (!/^[A-Z]{3}$/.test(dest) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad('params');
   if (!env.TRAVELPAYOUTS_TOKEN) return json({ available: false, reason: 'no_key' });
-  const k = 'fl2:' + dest + ':' + date + ':' + ret + ':' + (direct ? 1 : 0);
+  const k = 'fl2:' + (back ? 'back:' : '') + dest + ':' + date + ':' + ret + ':' + (direct ? 1 : 0);
   const hit = await cacheGet(env, k); if (hit) return json(hit);
-  const q = new URLSearchParams({ origin: 'TLV', destination: dest, departure_at: date, currency: 'ils', sorting: 'price', direct: String(direct), limit: '20', one_way: ret ? 'false' : 'true', token: env.TRAVELPAYOUTS_TOKEN });
+  const q = new URLSearchParams({ origin: back ? dest : 'TLV', destination: back ? 'TLV' : dest, departure_at: date, currency: 'ils', sorting: 'price', direct: String(direct), limit: '20', one_way: ret ? 'false' : 'true', token: env.TRAVELPAYOUTS_TOKEN });
   if (/^\d{4}-\d{2}-\d{2}$/.test(ret)) q.set('return_at', ret);
   try {
     const r = await fetch('https://api.travelpayouts.com/aviasales/v3/prices_for_dates?' + q, { headers: { 'accept-encoding': 'gzip, deflate' } });
