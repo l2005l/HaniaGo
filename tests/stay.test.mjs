@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wantMode, firstFull, bestSpot, rankHotels, km, walkMin, groupCost, parseStars, photonPts, overpassHotels, postStay } from '../src/stay.js';
+import { politely, wantMode, firstFull, bestSpot, rankHotels, km, walkMin, groupCost, parseStars, photonPts, overpassHotels, postStay } from '../src/stay.js';
 
 const VIE = { la: 48.2085, lo: 16.3721 };
 const trip = [['סטפנסדום', 48.2084, 16.3731], ['שנברון', 48.1845, 16.3122], ['פרטר', 48.2166, 16.3958], ['בלוודר', 48.1915, 16.3809], ['הופבורג', 48.2065, 16.3655], ['רובע המוזיאונים', 48.2034, 16.3584], ['נאשמרקט', 48.1984, 16.3626]].map(([n, la, lo]) => ({ n, la, lo }));
@@ -89,4 +89,15 @@ test('mode: a mall is one place, markets are several', async () => {
   assert.equal(wantMode('Zara', 'any'), 'any');
   assert.deepEqual(await firstFull([Promise.resolve([]), new Promise((r) => setTimeout(() => r([1]), 10))]), [1]);
   assert.deepEqual(await firstFull([Promise.resolve([]), Promise.reject(new Error('x'))]), []);
+});
+
+test('photon: never more than 3 at once, one retry after a refusal', async () => {
+  const real = globalThis.fetch; let now = 0, peak = 0, tries = 0;
+  globalThis.fetch = async (u) => { now++; peak = Math.max(peak, now); await new Promise((r) => setTimeout(r, 15)); now--;
+    if (String(u).includes('busy') && tries++ === 0) return new Response('', { status: 429 }); return new Response('{"ok":1}'); };
+  try {
+    const all = await Promise.all(Array.from({ length: 10 }, (_, i) => politely('https://x/' + i)));
+    assert.equal(peak, 3); assert.equal(all.filter((x) => x && x.ok).length, 10);
+    assert.deepEqual(await politely('https://x/busy'), { ok: 1 }); assert.equal(tries, 2);
+  } finally { globalThis.fetch = real; }
 });
