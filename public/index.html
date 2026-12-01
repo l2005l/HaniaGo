@@ -924,14 +924,14 @@ function stayGo(){var d=D(),st=stSt();if(STR.busy)return;var trip=st.trip?stayTr
  var c=DEST[S.dest]&&DEST[S.dest].hotel||d.hotel,k=S.dest+'|'+st.stars+'|'+st.trip+'|'+st.want.join(',')+'|'+trip.length;
  STR.busy=true;STR.t0=Date.now();STR.msg='';render(1);ev('stay_find');clearInterval(STTM);STTM=setInterval(function(){var e=document.getElementById('stst');if(!STR.busy)return clearInterval(STTM);if(e)e.textContent=stStage()},1000);
  api('POST','/api/stay',{city:enName(d),la:c.la,lo:c.lo,stars:+st.stars,trip:trip,want:st.want}).then(function(j){STR.busy=false;
-  if(j&&j.best){STR.k=k;STR.res=j;STR.pick=-1;STR.where='';api('GET','/api/where?la='+j.best.la+'&lo='+j.best.lo).then(function(w){if(STR.res===j&&w&&w.found&&w.name){STR.where=w.name;soft()}}).catch(function(){})}
+  if(j&&j.best){STR.k=k;STR.res=j;STR.pick=-1;STR.where='';api('GET','/api/where?la='+j.best.la+'&lo='+j.best.lo).then(function(w){if(STR.res===j&&w&&w.found&&(w.area||w.name)){STR.where=w.area||w.name;soft()}}).catch(function(){})}
   else STR.msg=j&&j.error==='nothing'?'לא מצאנו במפה אף אחד מהמקומות. נסו לכתוב אחרת או באנגלית.':'החיפוש לא הצליח. נסו שוב בעוד רגע.';
   render(1);setTimeout(function(){var m=document.getElementById('c-stay');if(m&&j&&j.best)m.scrollIntoView({behavior:'smooth',block:'start'})},60)})
  .catch(function(e){STR.busy=false;STR.msg=e&&e.error==='limit'?'הגענו למכסת החיפושים היומית. נסו מחר.':'החיפוש לא זמין כרגע. נסו שוב בעוד רגע.';render(1)})}
 function stayAfter(){var ph=document.getElementById('stmap');if(!ph||!STR.res)return;
  if(!STMAP||STMAP._k!==STR.k||STMAP._r!==STR.res){STMAP=document.createElement('div');STMAP.className='st-map';STMAP.id='stmap';STMAP.setAttribute('aria-label',ph.getAttribute('aria-label'));STMAP._k=STR.k;STMAP._r=STR.res;STMAP._new=1}
  ph.replaceWith(STMAP);if(!STMAP._new)return;STMAP._new=0;var box=STMAP,res=STR.res,go=function(){window.HaniaStay.draw(box,res,{key:STR.k+'#'+res.best.la,onPick:function(i){STR.pick=i;document.querySelectorAll('.sth li').forEach(function(li,j){li.classList.toggle('on',j===i)});var li=document.getElementById('sth'+i);if(li)li.scrollIntoView({behavior:'smooth',block:'nearest'})}})};
- if(window.HaniaStay)return go();if(STJS)return;STJS=document.createElement('script');STJS.src='/stay.js?v=2';STJS.onload=function(){STJS=0;go()};STJS.onerror=function(){STJS=0};document.head.appendChild(STJS)}
+ if(window.HaniaStay)return go();if(STJS)return;STJS=document.createElement('script');STJS.src='/stay.js?v=3';STJS.onload=function(){STJS=0;go()};STJS.onerror=function(){STJS=0};document.head.appendChild(STJS)}
 function setMyHotel(){var n=(S.mhName||'').trim().slice(0,500),d=D();if(!n||S.mhBusy)return;S.mhBusy=true;S.mhMsg='';S.mhOpts=null;render(1);var link=/^https?:\/\//i.test(n);
  geo(n,d).then(function(j){S.mhBusy=false;if(j&&j.found&&link){S.myHotel={dest:S.dest,n:'המלון שלכם',la:j.la,lo:j.lo,label:j.label,p:+S.mhPrice||0};S.mhName='';S.mhPrice=''}
   else if(j&&j.found)S.mhOpts={dest:S.dest,q:n.slice(0,80),list:j.opts&&j.opts.length?j.opts:[{la:j.la,lo:j.lo,label:j.label}]};

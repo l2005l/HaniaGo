@@ -280,7 +280,7 @@ test('a photo location becomes a place name, airports are flagged, and lookups a
     await call(env, 'GET', '/api/where?la=32.00521&lo=34.88512'); assert.equal(calls, 1, 'nearby point is served from cache');
     assert.equal((await call(env, 'GET', '/api/where?la=abc&lo=1')).status, 400);
   } finally { globalThis.fetch = real; }
-  assert.deepEqual(mapWhere({ name: 'קולוסיאום', category: 'tourism', address: { city: 'רומא', country: 'איטליה', country_code: 'it' } }), { found: true, name: 'קולוסיאום', city: 'רומא', country: 'איטליה', cc: 'IT', airport: false });
+  assert.deepEqual(mapWhere({ name: 'קולוסיאום', category: 'tourism', address: { city: 'רומא', country: 'איטליה', country_code: 'it' } }), { found: true, name: 'קולוסיאום', area: '', city: 'רומא', country: 'איטליה', cc: 'IT', airport: false });
   assert.equal(mapWhere({ error: 'Unable to geocode' }).found, false);
 });
 
