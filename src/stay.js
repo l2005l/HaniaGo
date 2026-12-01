@@ -94,8 +94,22 @@ export function photonPts(j) {
   }).filter((x) => x && x.n);
 }
 const box = (c, d) => { const dl = d / Math.cos(c.la * Math.PI / 180); return [c.lo - dl, c.la - d, c.lo + dl, c.la + d].map((v) => v.toFixed(4)).join(','); };
+// Photon is a free service: at most 3 lookups at a time, and one retry after a refusal
+let running = 0; const queue = [];
+function slot() { return new Promise((ok) => { if (running < 3) { running++; ok(); } else queue.push(ok); }); }
+function free() { const n = queue.shift(); if (n) n(); else running--; }
+export async function politely(u, ms = 8000) {
+  await slot();
+  try {
+    for (let t = 0; t < 2; t++) {
+      try { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) }); if (r.ok) return await r.json(); if (r.status !== 429 && r.status < 500) return null; } catch { if (t) return null; }
+      await new Promise((ok) => setTimeout(ok, 1200));
+    }
+    return null;
+  } finally { free(); }
+}
 function photon(q, c, d, limit, tag) {
-  return getJson('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&lat=' + c.la + '&lon=' + c.lo + '&bbox=' + box(c, d) + '&limit=' + limit + (tag ? '&osm_tag=' + tag : ''), {}, 8000).then(photonPts);
+  return politely('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&lat=' + c.la + '&lon=' + c.lo + '&bbox=' + box(c, d) + '&limit=' + limit + (tag ? '&osm_tag=' + tag : '')).then(photonPts);
 }
 export function overpassHotels(j) {
   return (j && Array.isArray(j.elements) ? j.elements : []).map((e) => {
@@ -124,7 +138,7 @@ async function placeWant(env, h, city, c, text, a, k) {
 }
 // all the wishes that are not cached yet go to the AI in one call
 async function resolveWants(env, h, city, c, texts) {
-  const keys = texts.map((t) => 'stay2:w:' + fold(city) + '|' + fold(t));
+  const keys = texts.map((t) => 'stay3:w:' + fold(city) + '|' + fold(t));
   const out = await Promise.all(keys.map((k) => h.cacheGet(env, k)));
   const miss = texts.map((t, i) => (out[i] ? -1 : i)).filter((i) => i >= 0);
   if (miss.length) {
@@ -140,7 +154,7 @@ const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.p
 // the first non-empty answer, or [] when none has one
 export function firstFull(ps) { return new Promise((ok) => { let left = ps.length; if (!left) ok([]); ps.forEach((p) => p.then((l) => { if (l && l.length) ok(l); else if (!--left) ok([]); }, () => { if (!--left) ok([]); })); }); }
 async function hotelsNear(env, h, p, r) {
-  const d = Math.min(0.02, Math.max(0.006, (r + 350) / 111320)), k = 'stay2:h:' + p.la.toFixed(3) + ',' + p.lo.toFixed(3) + ':' + d.toFixed(3);
+  const d = Math.min(0.02, Math.max(0.006, (r + 350) / 111320)), k = 'stay3:h:' + p.la.toFixed(3) + ',' + p.lo.toFixed(3) + ':' + d.toFixed(3);
   const hit = await h.cacheGet(env, k); if (hit) return hit;
   const dl = d / Math.cos(p.la * Math.PI / 180), bb = [p.la - d, p.lo - dl, p.la + d, p.lo + dl].map((v) => v.toFixed(4)).join(',');
   const q = '[out:json][timeout:8];nwr(' + bb + ')[tourism=hotel][name];out center tags 80;';
