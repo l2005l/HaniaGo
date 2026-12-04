@@ -58,7 +58,12 @@
   var WAY = [[32.4, 33.9], [33.9, 33.6], [35.2, 34.75], [36.1, 32.8], [37.0, 35.3], [38.7, 35.5], [39.9, 32.9], [38.4, 38.3], [39.9, 41.3], [41.0, 39.7], [41.6, 41.6], [41.7, 44.8], [42.5, 36.0],
     [29.5, 35.0], [28.0, 37.5], [26.5, 44.0], [24.5, 51.5], [23.6, 58.4], [21.0, 60.5], [27.5, 34.3], [30.5, 32.3]].map(function (w) { return { la: w[0], lo: w[1] }; });
   // the main hub of an airline, for a flight with one stop
-  var HUB = { J2: [40.467, 50.047, 'GYD', 'באקו'], TK: [41.262, 28.742, 'IST', 'איסטנבול'], PC: [40.898, 29.309, 'SAW', 'איסטנבול'], A3: [37.936, 23.947, 'ATH', 'אתונה'], LH: [50.033, 8.570, 'FRA', 'פרנקפורט'], OS: [48.110, 16.570, 'VIE', 'וינה'], LO: [52.166, 20.967, 'WAW', 'ורשה'], LX: [47.458, 8.555, 'ZRH', 'ציריך'], AF: [49.010, 2.548, 'CDG', 'פריז'], KL: [52.310, 4.768, 'AMS', 'אמסטרדם'], BA: [51.470, -0.454, 'LHR', 'לונדון'], AZ: [41.800, 12.239, 'FCO', 'רומא'], SN: [50.901, 4.484, 'BRU', 'בריסל'], FZ: [25.253, 55.364, 'DXB', 'דובאי'], EK: [25.253, 55.364, 'DXB', 'דובאי'], EY: [24.433, 54.651, 'AUH', 'אבו דאבי'], ET: [8.978, 38.799, 'ADD', 'אדיס אבבה'], A9: [41.669, 44.955, 'TBS', 'טביליסי'], KM: [35.857, 14.477, 'MLA', 'מלטה'], RO: [44.571, 26.085, 'OTP', 'בוקרשט'], FB: [42.696, 23.411, 'SOF', 'סופיה'], OU: [45.743, 16.069, 'ZAG', 'זאגרב'], JU: [44.818, 20.309, 'BEG', 'בלגרד'], CY: [34.875, 33.625, 'LCA', 'לרנקה'], UX: [40.472, -3.561, 'MAD', 'מדריד'], IB: [40.472, -3.561, 'MAD', 'מדריד'], TP: [38.774, -9.134, 'LIS', 'ליסבון'], SK: [55.618, 12.656, 'CPH', 'קופנהגן'], AY: [60.317, 24.963, 'HEL', 'הלסינקי'], BT: [56.924, 23.971, 'RIX', 'ריגה'], H2: [44.571, 26.085, 'OTP', 'בוקרשט'] };
+  var HUB = { J2: [40.467, 50.047, 'GYD', 'באקו'], TK: [41.262, 28.742, 'IST', 'איסטנבול'], PC: [40.898, 29.309, 'SAW', 'איסטנבול'], A3: [37.936, 23.947, 'ATH', 'אתונה'], LH: [50.033, 8.570, 'FRA', 'פרנקפורט'], OS: [48.110, 16.570, 'VIE', 'וינה'], LO: [52.166, 20.967, 'WAW', 'ורשה'], LX: [47.458, 8.555, 'ZRH', 'ציריך'], AF: [49.010, 2.548, 'CDG', 'פריז'], KL: [52.310, 4.768, 'AMS', 'אמסטרדם'], BA: [51.470, -0.454, 'LHR', 'לונדון'], AZ: [41.800, 12.239, 'FCO', 'רומא'], SN: [50.901, 4.484, 'BRU', 'בריסל'], FZ: [25.253, 55.364, 'DXB', 'דובאי'], EK: [25.253, 55.364, 'DXB', 'דובאי'], EY: [24.433, 54.651, 'AUH', 'אבו דאבי'], ET: [8.978, 38.799, 'ADD', 'אדיס אבבה'], A9: [41.669, 44.955, 'TBS', 'טביליסי'], KM: [35.857, 14.477, 'MLA', 'מלטה'], RO: [44.571, 26.085, 'OTP', 'בוקרשט'], FB: [42.696, 23.411, 'SOF', 'סופיה'], OU: [45.743, 16.069, 'ZAG', 'זאגרב'], JU: [44.818, 20.309, 'BEG', 'בלגרד'], CY: [34.875, 33.625, 'LCA', 'לרנקה'], UX: [40.472, -3.561, 'MAD', 'מדריד'], IB: [40.472, -3.561, 'MAD', 'מדריד'], TP: [38.774, -9.134, 'LIS', 'ליסבון'], SK: [55.618, 12.656, 'CPH', 'קופנהגן'], AY: [60.317, 24.963, 'HEL', 'הלסינקי'], BT: [56.924, 23.971, 'RIX', 'ריגה'], H2: [44.571, 26.085, 'OTP', 'בוקרשט'],
+    OA: [37.936, 23.947, 'ATH', 'אתונה'], OK: [50.101, 14.260, 'PRG', 'פראג'], VS: [51.470, -0.454, 'LHR', 'לונדון'], VY: [41.297, 2.078, 'BCN', 'ברצלונה'], DE: [50.033, 8.570, 'FRA', 'פרנקפורט'], EN: [48.354, 11.786, 'MUC', 'מינכן'],
+    EW: [51.289, 6.767, 'DUS', 'דיסלדורף'], XQ: [36.899, 30.800, 'AYT', 'אנטליה'], VF: [40.898, 29.309, 'SAW', 'איסטנבול'], MS: [30.122, 31.406, 'CAI', 'קהיר'], RJ: [31.723, 35.993, 'AMM', 'עמאן'], GF: [26.271, 50.634, 'BAH', 'בחריין'],
+    WY: [23.593, 58.284, 'MCT', 'מוסקט'], QR: [25.273, 51.608, 'DOH', 'דוחה'], HY: [41.258, 69.281, 'TAS', 'טשקנט'], KC: [43.352, 77.040, 'ALA', 'אלמטי'], AI: [28.556, 77.100, 'DEL', 'דלהי'], CA: [40.080, 116.584, 'PEK', 'בייג׳ינג'],
+    HU: [40.080, 116.584, 'PEK', 'בייג׳ינג'], UA: [40.690, -74.174, 'EWR', 'ניו יורק'], DL: [40.641, -73.778, 'JFK', 'ניו יורק'], AA: [40.641, -73.778, 'JFK', 'ניו יורק'], AC: [43.677, -79.624, 'YYZ', 'טורונטו'],
+    LY: [32.011, 34.887, 'TLV', 'תל אביב'], SU: [55.973, 37.415, 'SVO', 'מוסקבה'], PS: [50.345, 30.895, 'KBP', 'קייב'], B2: [53.882, 28.031, 'MSQ', 'מינסק'], WZ: [52.166, 20.967, 'WAW', 'ורשה'] };
   function inPoly(p, poly) { var x = p.lo, y = p.la, inside = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; } return inside; }
   function open_(a, b) { var n = Math.max(4, Math.ceil(km(a, b) / 15)); for (var i = 1; i < n; i++) { var p = along(a, b, i / n); for (var k = 0; k < CLOSED.length; k++) if (inPoly(p, CLOSED[k])) return false; } return true; }
   function closedAt(p) { return CLOSED.some(function (c) { return inPoly(p, c); }); }
@@ -76,10 +81,36 @@
     var out = [], c = n - 1; while (c != null) { out.unshift(N[c]); c = prev[c]; } return out;
   }
   // the whole way of a flight, through its hub when it has one stop, as points evenly spread along it
+  /* how flights leave and reach Ben Gurion: out west over the sea, or for the east (the Gulf, Asia, Africa) south over the Negev
+     to Eilat and on over Saudi Arabia */
+  var TLVP = { la: 32.0114, lo: 34.8867 }, GATE_W = [{ la: 32.25, lo: 34.2 }], GATE_S = [{ la: 31.25, lo: 34.95 }, { la: 29.7, lo: 35.0 }];
+  function isTLV(p) { return km(p, TLVP) < 40; }
+  function gateFor(other) { var b = (bearing(TLVP, other) + 360) % 360; return b > 70 && b < 220 && km(TLVP, other) > 600 ? GATE_S : GATE_W; }
+  // corners become curves, the way a plane turns (Chaikin), only if the curve stays out of the closed airspace
+  function smooth(w) {
+    if (w.length < 3) return w;
+    var c = w;
+    for (var it = 0; it < 3; it++) {
+      var o = [c[0]];
+      for (var i = 0; i + 1 < c.length; i++) { var a = c[i], b = c[i + 1]; o.push(along(a, b, 0.25), along(a, b, 0.75)); }
+      o.push(c[c.length - 1]);
+      // keep the very start and end straight: the runway and the airport
+      o.splice(1, 1); o.splice(o.length - 2, 1); c = o;
+    }
+    for (var j = 0; j + 1 < c.length; j++) if (!open_(c[j], c[j + 1])) return w;
+    return c;
+  }
+  function legWay(P, Q) {
+    var head = [], tail = [], a = P, b = Q;
+    if (isTLV(P)) { head = gateFor(Q); a = head[head.length - 1]; }
+    if (isTLV(Q)) { tail = gateFor(P).slice().reverse(); b = tail[0]; }
+    var mid = wayAround(a, b);
+    return smooth([P].concat(head, mid.slice(head.length ? 1 : 0, tail.length ? -1 : undefined), tail, [Q]).filter(function (p, i, l) { return !i || km(p, l[i - 1]) > 1; }));
+  }
   function routeOf(A, B, fl) {
-    var h = fl && +fl.tr === 1 && HUB[(fl.air || '').toUpperCase()], hub = h && km({ la: h[0], lo: h[1] }, B) > 80 && km({ la: h[0], lo: h[1] }, A) > 80 ? { la: h[0], lo: h[1], code: h[2], n: h[3] } : null;
+    var h = fl && +fl.tr >= 1 && HUB[(fl.air || '').toUpperCase()], hub = h && km({ la: h[0], lo: h[1] }, B) > 80 && km({ la: h[0], lo: h[1] }, A) > 80 ? { la: h[0], lo: h[1], code: h[2], n: h[3] } : null;
     var stops = hub ? [A, hub, B] : [A, B], pts = [];
-    for (var i = 0; i + 1 < stops.length; i++) { var w = wayAround(stops[i], stops[i + 1]); for (var j = 0; j + 1 < w.length; j++) pts.push([w[j], w[j + 1]]); }
+    for (var i = 0; i + 1 < stops.length; i++) { var w = legWay(stops[i], stops[i + 1]); for (var j = 0; j + 1 < w.length; j++) pts.push([w[j], w[j + 1]]); }
     // smooth corners a little: each leg is a great circle, densified
     var dense = []; pts.forEach(function (s) { var n = Math.max(2, Math.ceil(km(s[0], s[1]) / 20)); for (var k = dense.length ? 1 : 0; k <= n; k++) dense.push(along(s[0], s[1], k / n)); });
     var cum = [0]; for (var q = 1; q < dense.length; q++) cum.push(cum[q - 1] + km(dense[q - 1], dense[q]));
@@ -931,5 +962,5 @@
     sheet.querySelectorAll('[data-a="back"]').forEach(function (b) { b.onclick = function () { go(to, true); }; });
   }
 
-  window.HaniaJourney = { open: open, close: close, _t: { routeOf: routeOf, wayAround: wayAround, closedAt: closedAt, along: along, km: km, bearing: bearing, subsolar: subsolar, sunAlt: sunAlt, nightPoly: nightPoly, ilInstant: ilInstant, tzOff: tzOff, legText: legText, lineOf: lineOf } };
+  window.HaniaJourney = { open: open, close: close, _t: { routeOf: routeOf, wayAround: wayAround, closedAt: closedAt, legWay: legWay, along: along, km: km, bearing: bearing, subsolar: subsolar, sunAlt: sunAlt, nightPoly: nightPoly, ilInstant: ilInstant, tzOff: tzOff, legText: legText, lineOf: lineOf } };
 })();
