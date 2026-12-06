@@ -90,8 +90,8 @@
   // eastern Europe, west past Rhodes and Athens for Italy, France and Spain
   function corridor(other) {
     var b = (bearing(TLVP, other) + 360) % 360, d = km(TLVP, other);
-    if (b >= 300 && b <= 355 && d > 900) return [{ la: 33.9, lo: 33.2 }, { la: 35.2, lo: 31.9 }, { la: 36.8, lo: 30.6 }];
-    if (b >= 272 && b < 300 && d > 1300) return [{ la: 33.3, lo: 32.0 }, { la: 35.0, lo: 28.6 }, { la: 37.2, lo: 24.0 }];
+    if (b >= 315 && b <= 355 && d > 900) return [{ la: 33.9, lo: 33.2 }, { la: 35.2, lo: 31.9 }, { la: 36.8, lo: 30.6 }, { la: 39.6, lo: 28.9 }, { la: 42.2, lo: 25.9 }];
+    if (b >= 268 && b < 315 && d > 1300) return [{ la: 33.3, lo: 32.0 }, { la: 35.0, lo: 28.6 }, { la: 37.2, lo: 24.0 }];
     return [];
   }
   // corners become curves, the way a plane turns (Chaikin), only if the curve stays out of the closed airspace
