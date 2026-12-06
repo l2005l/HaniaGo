@@ -284,6 +284,21 @@ details.news summary{list-style:none;display:flex;justify-content:space-between;
 details.news summary::-webkit-details-marker{display:none}
 details.news summary button{min-height:32px;width:32px;padding:0;border-radius:50%;font-size:14px}
 details.news ul{margin:4px 0 0;padding-inline-start:18px;font-size:14px;display:grid;gap:4px}
+.words .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.words .wl button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:var(--sea-soft);position:relative}
+.words .wl button::after{content:"🔊";position:absolute;inset-inline-end:10px;top:10px;font-size:14px;opacity:.7}
+.words .w{font:700 16px/1.25 var(--display);direction:ltr;text-align:start;unicode-bidi:plaintext}
+.words .h{font-size:14px}.words small{font-size:12px;color:var(--muted)}
+.words .wl button:focus-visible{outline:3px solid var(--sun)}
+.words .cur{display:flex;flex-direction:column;gap:6px}.words .ex{display:flex;flex-wrap:wrap;gap:8px}.words .ex span{padding:6px 10px;border-radius:999px;background:var(--sea-soft);font-size:14px}
+.kids .pp{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-radius:16px;background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(27,79,143,.08) 26px 27px),#F3EBD8;border:1px solid #E2D4B3;min-height:64px;align-items:center}
+.kids .stamp{width:84px;height:84px;border-radius:50%;border:3px double #B23A48;color:#B23A48;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(var(--r));font:800 14px/1.1 var(--display);padding:6px;background:rgba(255,255,255,.35)}
+.kids .stamp small{font:600 10.5px/1.2 var(--body,inherit);margin-top:3px}
+.kids .pp .note{color:#6B5B3A}
+.kids .qq{display:flex;flex-direction:column;gap:4px;margin:0}.kids .qq b{font:700 18px/1.3 var(--display)}
+.kids .qa{display:flex;flex-direction:column;gap:8px}
+.kids .qa button{min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font:600 16px/1.2 var(--display);color:inherit}
+.kids .qa button.ok{background:#2E8B57;color:#fff;border-color:transparent}.kids .qa button.no{background:#B23A48;color:#fff;border-color:transparent}
 .door ol{list-style:none;margin:0;padding:4px 2px 6px;display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
 .door ol::-webkit-scrollbar{display:none}
 .door li{flex:0 0 104px;position:relative}
@@ -1086,6 +1101,50 @@ function doorCard(){var d=D(),ab=d.abroad,tm=function(t){var m=/^(\d\d):(\d\d)$/
 // bingo for the children on the way: nine things to spot, a cup at the end
 function bingoCard(){if(youngest()>=13)return '';var d=D(),B=S.bingo&&S.bingo.k===S.dest?S.bingo:(S.bingo={k:S.dest,on:{}}),items=['✈️ מטוס בשמיים','🪧 שלט עם המילה '+d.n,'🪙 מטבע של המקום','🚌 אוטובוס בצבע מיוחד','🐕 כלב בטיול','🍦 טעם חדש של גלידה','⛲ מזרקה','🗿 פסל','🗣️ מישהו מדבר בשפה אחרת'],n=Object.keys(B.on).length;
  return '<div class="card bingo"><div class="sp"><h3>🎯 בינגו לילדים</h3><span class="note">'+(n===9?'🏆 בינגו! כל הכבוד':n+' מתוך 9')+'</span></div><p class="note">מה רואים בטיול? לוחצים על כל דבר שמצאתם.</p><div class="bg">'+items.map(function(x,i){return '<button data-act="bingo" data-i="'+i+'" class="'+(B.on[i]?'on':'')+'" aria-pressed="'+!!B.on[i]+'">'+esc(x)+'</button>'}).join('')+'</div></div>'}
+// a few words in the local language, said aloud by the phone; [word, how it sounds in Hebrew letters, meaning]
+var LANGS={
+ it:['איטלקית','it-IT',[['Ciao','צ׳או','שלום'],['Grazie','גראציה','תודה'],['Per favore','פר פבורה','בבקשה'],['Arrivederci','ארבדרצ׳י','להתראות'],['Quanto costa?','קוואנטו קוסטה?','כמה זה עולה?']]],
+ el:['יוונית','el-GR',[['Γεια σας','יאסס','שלום'],['Ευχαριστώ','אפחריסטו','תודה'],['Παρακαλώ','פרקאלו','בבקשה'],['Αντίο','אדיו','להתראות'],['Πόσο κάνει;','פוסו קאני?','כמה זה עולה?']]],
+ es:['ספרדית','es-ES',[['Hola','אולה','שלום'],['Gracias','גרסיאס','תודה'],['Por favor','פור פבור','בבקשה'],['Adiós','אדיוס','להתראות'],['¿Cuánto cuesta?','קוואנטו קואסטה?','כמה זה עולה?']]],
+ de:['גרמנית','de-DE',[['Hallo','הלו','שלום'],['Danke','דנקה','תודה'],['Bitte','ביטה','בבקשה'],['Tschüss','צ׳וס','להתראות'],['Wie viel kostet das?','וי פיל קוסטט דאס?','כמה זה עולה?']]],
+ fr:['צרפתית','fr-FR',[['Bonjour','בונז׳ור','שלום'],['Merci','מרסי','תודה'],['S\'il vous plaît','סיל וו פלה','בבקשה'],['Au revoir','או רבואר','להתראות'],['C\'est combien ?','סה קומביין?','כמה זה עולה?']]],
+ hu:['הונגרית','hu-HU',[['Jó napot','יו נפוט','שלום'],['Köszönöm','קסנם','תודה'],['Kérem','קרם','בבקשה'],['Viszontlátásra','ויסונטלאטאשרה','להתראות'],['Mennyibe kerül?','מניבה קרול?','כמה זה עולה?']]],
+ cs:['צ׳כית','cs-CZ',[['Dobrý den','דוברי דן','שלום'],['Děkuji','דיקויי','תודה'],['Prosím','פרוסים','בבקשה'],['Na shledanou','נה סחלדנואו','להתראות'],['Kolik to stojí?','קוליק טו סטויי?','כמה זה עולה?']]],
+ pt:['פורטוגזית','pt-PT',[['Olá','אולה','שלום'],['Obrigado','אובריגאדו','תודה'],['Por favor','פור פבור','בבקשה'],['Adeus','אדאוש','להתראות'],['Quanto custa?','קוואנטו קושטה?','כמה זה עולה?']]],
+ pl:['פולנית','pl-PL',[['Dzień dobry','ג׳ן דוברי','שלום'],['Dziękuję','ג׳נקויה','תודה'],['Proszę','פרושה','בבקשה'],['Do widzenia','דו וידזניה','להתראות'],['Ile to kosztuje?','אילה טו קושטויה?','כמה זה עולה?']]],
+ hr:['קרואטית','hr-HR',[['Dobar dan','דובר דן','שלום'],['Hvala','חוואלה','תודה'],['Molim','מולים','בבקשה'],['Doviđenja','דוביג׳ניה','להתראות'],['Koliko košta?','קוליקו קושטה?','כמה זה עולה?']]],
+ bg:['בולגרית','bg-BG',[['Здравейте','זדרווייטה','שלום'],['Благодаря','בלגודריה','תודה'],['Моля','מוליה','בבקשה'],['Довиждане','דוביז׳דנה','להתראות'],['Колко струва?','קולקו סטרובה?','כמה זה עולה?']]],
+ ro:['רומנית','ro-RO',[['Bună ziua','בונה זיוא','שלום'],['Mulțumesc','מולצומסק','תודה'],['Vă rog','וה רוג','בבקשה'],['La revedere','לה רבדרה','להתראות'],['Cât costă?','קט קוסטה?','כמה זה עולה?']]],
+ tr:['טורקית','tr-TR',[['Merhaba','מרחבה','שלום'],['Teşekkürler','טשקורלר','תודה'],['Lütfen','לוטפן','בבקשה'],['Hoşça kal','הושצ׳ה קאל','להתראות'],['Ne kadar?','נה קדר?','כמה זה עולה?']]],
+ nl:['הולנדית','nl-NL',[['Hallo','הלו','שלום'],['Dank je','דנק יה','תודה'],['Alstublieft','אלסטובליפט','בבקשה'],['Tot ziens','טוט זינס','להתראות'],['Hoeveel kost het?','הופל קוסט הט?','כמה זה עולה?']]],
+ ka:['גאורגית','ka-GE',[['გამარჯობა','גמרג׳ובה','שלום'],['მადლობა','מדלובה','תודה'],['გთხოვთ','גטחובט','בבקשה'],['ნახვამდის','נחוומדיס','להתראות'],['რა ღირს?','רה ע׳ירס?','כמה זה עולה?']]],
+ ja:['יפנית','ja-JP',[['こんにちは','קוניצ׳יווה','שלום'],['ありがとう','אריגאטו','תודה'],['お願いします','אונגאי שימאס','בבקשה'],['さようなら','סאיונרה','להתראות'],['いくらですか？','איקורה דס קא?','כמה זה עולה?']]],
+ ko:['קוריאנית','ko-KR',[['안녕하세요','אניונג האסיו','שלום'],['감사합니다','קמסה הממנידה','תודה'],['주세요','ג׳וסיו','בבקשה (תנו לי)'],['안녕히 계세요','אניונגי גסיו','להתראות'],['얼마예요?','אולמה איו?','כמה זה עולה?']]],
+ th:['תאית','th-TH',[['สวัสดี','סוואסדי','שלום'],['ขอบคุณ','קופ קון','תודה'],['ขอโทษ','קו טוט','סליחה'],['ลาก่อน','לה גון','להתראות'],['ราคาเท่าไหร่','ראקה טאו ראי?','כמה זה עולה?']]],
+ ar:['ערבית','ar-AE',[['مرحبا','מרחבא','שלום'],['شكرا','שוכרן','תודה'],['من فضلك','מין פדלכ','בבקשה'],['مع السلامة','מע א־סלאמה','להתראות'],['بكم هذا؟','בכם האד׳א?','כמה זה עולה?']]],
+ en:['אנגלית','en-GB',[['Hello','הלו','שלום'],['Thank you','תנק יו','תודה'],['Please','פליז','בבקשה'],['Goodbye','גוד ביי','להתראות'],['How much is it?','האו מאץ׳ איז איט?','כמה זה עולה?']]]};
+var CLANG={IT:'it',GR:'el',CY:'el',ES:'es',DE:'de',AT:'de',CH:'de',FR:'fr',BE:'fr',HU:'hu',CZ:'cs',PT:'pt',PL:'pl',HR:'hr',RS:'hr',BG:'bg',RO:'ro',TR:'tr',NL:'nl',GE:'ka',JP:'ja',KR:'ko',TH:'th',AE:'ar',MA:'ar',GB:'en',US:'en',IE:'en',MT:'en',SG:'en'};
+var CCUR={IT:'EUR',GR:'EUR',CY:'EUR',ES:'EUR',DE:'EUR',AT:'EUR',FR:'EUR',BE:'EUR',PT:'EUR',HR:'EUR',NL:'EUR',IE:'EUR',MT:'EUR',SI:'EUR',FI:'EUR',EE:'EUR',LV:'EUR',LT:'EUR',CH:'CHF',HU:'HUF',CZ:'CZK',PL:'PLN',BG:'BGN',RO:'RON',RS:'RSD',TR:'TRY',GE:'GEL',JP:'JPY',KR:'KRW',TH:'THB',AE:'AED',MA:'MAD',GB:'GBP',US:'USD',SG:'SGD',DK:'DKK',SE:'SEK',NO:'NOK',IS:'ISK',AL:'ALL',AM:'AMD',AZ:'AZN',HK:'HKD',ID:'IDR',TZ:'TZS',SC:'SCR',MU:'MUR'};
+function langOf(d){var cc=d&&d.abroad?ccOf(d):'';return LANGS[CLANG[cc]]?CLANG[cc]:''}
+function curName(c){try{return new Intl.DisplayNames(['he'],{type:'currency'}).of(c)}catch(x){return c}}
+function say(t,l){try{var u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}}
+var RATE={};
+function loadRate(c){if(!c||c==='ILS'||RATE[c]!==undefined)return;RATE[c]=null;fetch('https://api.frankfurter.app/latest?from=ILS&to='+c).then(function(r){return r.json()}).then(function(j){if(j&&j.rates&&j.rates[c]){RATE[c]=j.rates[c];render(1)}}).catch(function(){})}
+function wordsCard(){var d=D(),l=langOf(d),cc=ccOf(d),cur=CCUR[cc];if(!d.abroad||(!l&&!cur))return '';loadRate(cur);var L=LANGS[l],r=RATE[cur],ex=r?[50,100,200].map(function(s){var v=s*r;return '<span>'+s+' ₪ ≈ <b>'+(v>=100?Math.round(v).toLocaleString('he-IL'):v.toFixed(1))+'</b> '+esc(cur)+'</span>'}).join(''):'';
+ return '<div class="card words"><div class="sp"><h3>💬 מילים ראשונות'+(L?' ב'+L[0]:'')+'</h3>'+(L?'<span class="note">לוחצים ושומעים</span>':'')+'</div>'+(L?'<div class="wl">'+L[2].map(function(p,i){return '<button data-act="say" data-i="'+i+'"><span class="w" lang="'+L[1]+'">'+esc(p[0])+'</span><span class="h">'+esc(p[1])+'</span><small>'+esc(p[2])+'</small></button>'}).join('')+'</div>':'')
+ +(cur?'<div class="cur"><b>💶 המטבע: '+esc(curName(cur))+'</b>'+(ex?'<div class="ex">'+ex+'</div><small class="note">שער יציג של הבנק המרכזי האירופי (frankfurter.app), בכרטיס אשראי ובחלפן זה קצת אחרת.</small>':'')+'</div>':'')+'</div>'}
+// the children's corner: a quiz made from the trip itself, and a passport that gets a stamp for each trip
+function quizQs(){var d=D(),cc=ccOf(d),l=langOf(d),q=[],pool=function(arr,ok){var o=arr.filter(function(x){return x!==ok});for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}var a=[ok].concat(o.slice(0,2));return a.sort(function(){return Math.random()-.5})};
+ if(cc){var cn=ccName(cc,'he'),cs=['IT','GR','ES','FR','DE','HU','CZ','PT','GB','NL','JP','TH','GE','AT','PL'].filter(function(x){return x!==cc}).map(function(x){return ccName(x,'he')});q.push(['באיזו מדינה נמצאת '+d.n+'?',pool(cs.concat(cn),cn),cn])}
+ var cur=CCUR[cc];if(cur){var cn2=curName(cur),cl=['EUR','USD','GBP','JPY','HUF','CZK','CHF','THB','TRY','PLN'].filter(function(x){return x!==cur}).map(curName);q.push(['במה משלמים ב'+d.n+'?',pool(cl.concat(cn2),cn2),cn2])}
+ if(l&&l!=='en'){var ty=LANGS[l][2][1][0],ot=Object.keys(LANGS).filter(function(k){return k!==l&&k!=='en'}).map(function(k){return LANGS[k][2][1][0]});q.push(['איך אומרים "תודה" ב'+LANGS[l][0]+'?',pool(ot.concat(ty),ty),ty])}
+ if(d.dur){var h=Math.round(d.dur/60),hs=function(n){return n<=1?'שעה':n===2?'שעתיים':n+' שעות'},ok=hs(h);q.push(['כמה זמן בערך טסים ל'+d.n+'?',pool([hs(Math.max(1,h-2)),hs(h+3),hs(h+6),hs(h+9)].concat(ok),ok),ok])}
+ return q}
+function kidsCard(){if(!hasKids())return '';var d=D(),st=S.stamps||{},k=S.dest,Q=S.quiz&&S.quiz.k===k?S.quiz:null,st0=Object.keys(st).map(function(x){return st[x]});
+ var pass='<div class="pp">'+(st0.length?st0.map(function(s,i){return '<span class="stamp" style="--r:'+((i*37)%24-12)+'deg"><b>'+esc(s.n)+'</b><small>'+esc(s.d)+'</small></span>'}).join(''):'<span class="note">הדרכון עוד ריק. פותרים את החידון ומקבלים חותמת ראשונה.</span>')+'</div>';
+ var body;if(!Q)body='<button class="btn" data-act="quiz">🧩 חידון על '+esc(d.n)+'</button>';else if(Q.i>=Q.q.length)body='<p><b>'+Q.ok+' מתוך '+Q.q.length+'</b>'+(st[k]?' · יש חותמת של '+esc(d.n)+' בדרכון! 🛂':'')+'</p><button class="btn ghost" data-act="quiz">עוד פעם</button>';
+ else{var c=Q.q[Q.i];body='<p class="qq"><small>שאלה '+(Q.i+1)+' מתוך '+Q.q.length+'</small><b>'+esc(c[0])+'</b></p><div class="qa">'+c[1].map(function(o,j){var cls=Q.a!=null?(o===c[2]?'ok':j===Q.a?'no':''):'';return '<button data-act="qans" data-i="'+j+'" class="'+cls+'"'+(Q.a!=null?' disabled':'')+'>'+esc(o)+'</button>'}).join('')+'</div>'+(Q.a!=null?'<button class="btn" data-act="qnext">'+(Q.i+1<Q.q.length?'לשאלה הבאה':'סיום')+'</button>':'')}
+ return '<div class="card kids"><div class="sp"><h3>🛂 הפינה של הילדים</h3><span class="note">'+st0.length+' חותמות</span></div>'+pass+body+'</div>'}
 var JR=[['family','🧳','נוסעים ויעד'],['flight','✈️','טיסה'],['leave','🏠','יציאה מהבית'],['plan','🗺️','המסלול'],['money','💰','תקציב'],['share','🔗','שיתוף']];
 function jrList(){var ab=D().abroad;return JR.map(function(x){return x[0]==='flight'&&!ab?['flight','🚗','הגעה']:x})}
 function jrIdx(tab){var l=jrList(),i=l.map(function(x){return x[0]}).indexOf(tab==='community'?'share':tab);return i<0?0:i}
@@ -1130,7 +1189,7 @@ function render(keep){if(VIEW){document.body.classList.remove('welcome');documen
  document.body.classList.remove('viewing');D();var wel=!S.started;document.body.classList.toggle('welcome',wel);ev(wel?'welcome':'tab_'+S.tab);
  if(wel){document.getElementById('jr').hidden=true;document.getElementById('pass').innerHTML='';document.getElementById('main').innerHTML=vWelcome();document.getElementById('nav').innerHTML='';setTimeout(welGlobe,60);if(!keep)window.scrollTo(0,0);return}
  loadTips();loadOffers();var t=TABS.filter(function(x){return x[0]===S.tab})[0]||TABS[0],gi=0;NAV.forEach(function(g,i){if(g[1].indexOf(t[0])>=0)gi=i});if(gi===0)S.lastP=t[0];
- var jre=document.getElementById('jr');jre.hidden=false;jre.innerHTML=journeyBar(t[0]);document.getElementById('pass').innerHTML=gi===0?vPass():'';document.getElementById('main').innerHTML=newsCard()+tripTop()+(gi===3?moreBar(t[0]):'')+(t[0]==='plan'&&(S.pday==null||S.pday===-1)?doorCard():'')+t[2]()+(t[0]==='plan'?bingoCard():'')+verLine()+calHtml()+sheetHtml()+(S.busy&&S.tab==='family'?'<div class="buildbar" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><div>'+(S.building?'<b>בונים את '+esc(S.building)+'</b><span id="bstage">'+bStage()[1]+'</span><div class="bbar" role="progressbar" aria-label="התקדמות בניית היעד"><i id="bbar" style="width:'+bStage()[0]+'%"></i></div>':'<b>מחפשים את היעד</b><span>רגע אחד…</span>')+'</div></div>':'');
+ var jre=document.getElementById('jr');jre.hidden=false;jre.innerHTML=journeyBar(t[0]);document.getElementById('pass').innerHTML=gi===0?vPass():'';document.getElementById('main').innerHTML=newsCard()+tripTop()+(gi===3?moreBar(t[0]):'')+(t[0]==='plan'&&(S.pday==null||S.pday===-1)?doorCard():'')+t[2]()+(t[0]==='plan'?wordsCard()+kidsCard()+bingoCard():'')+verLine()+calHtml()+sheetHtml()+(S.busy&&S.tab==='family'?'<div class="buildbar" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><div>'+(S.building?'<b>בונים את '+esc(S.building)+'</b><span id="bstage">'+bStage()[1]+'</span><div class="bbar" role="progressbar" aria-label="התקדמות בניית היעד"><i id="bbar" style="width:'+bStage()[0]+'%"></i></div>':'<b>מחפשים את היעד</b><span>רגע אחד…</span>')+'</div></div>':'');
  var nv=document.getElementById('nav');nv.className='nx';nv.innerHTML=nextBar(t[0]);
  stayAfter();save();pushSync();if(!keep)window.scrollTo(0,0)}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
@@ -1203,6 +1262,10 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[data-par
   var td=new Date(Date.now()+30*864e5);['sel','cust','pdone','myHotel','mhOpts','planRes','pack','pnote'].forEach(function(k){S[k]=k==='sel'?{}:null});
   S.custDest='';S.planTxt='';S.planMsg='';S.pday=-1;S.fDep='';S.fPrice='';S.ticketNo='';S.ticketCode='';S.flight=0;S.wazeMin='';S.exp=[];S.budget='';S.newDest='';S.err2='';S.direct=false;S.nights=4;
   S.legs=null;S.legI=0;S.date=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);S.abroad=true;S.dest='rome';S.destPicked=false;S.tab='family';try{history.replaceState(null,'','#family')}catch(x){}render()}}
+ else if(act==='say'){var L=LANGS[langOf(D())];if(L){var w=L[2][+b.dataset.i];say(w[0],L[1])}}
+ else if(act==='quiz'){ev('quiz');S.quiz={k:S.dest,q:quizQs(),i:0,ok:0,a:null};render(1)}
+ else if(act==='qans'){var Q=S.quiz,c=Q.q[Q.i];Q.a=+b.dataset.i;if(c[1][Q.a]===c[2])Q.ok++;render(1)}
+ else if(act==='qnext'){var Q2=S.quiz;Q2.i++;Q2.a=null;if(Q2.i>=Q2.q.length&&Q2.ok>=Math.ceil(Q2.q.length/2)){S.stamps=S.stamps||{};S.stamps[S.dest]={n:D().n,d:fmtD(tripStart())}}render(1)}
  else if(act==='bingo'){var bi=+b.dataset.i;S.bingo=S.bingo||{k:S.dest,on:{}};if(S.bingo.on[bi])delete S.bingo.on[bi];else S.bingo.on[bi]=1;if(Object.keys(S.bingo.on).length===9)ev('bingo');render(1)}
  else if(act==='wdest'){var wk=b.dataset.k;if(DEST[wk]){S.dest=wk;S.abroad=!!DEST[wk].abroad}ev('start_'+wk);S.started=true;S.wJoin=false;S.tab='family';render()}
  else if(act==='start'){ev('start');S.started=true;S.wJoin=false;S.tab='family';render()}
