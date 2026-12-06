@@ -86,6 +86,14 @@
   var TLVP = { la: 32.0114, lo: 34.8867 }, GATE_W = [{ la: 32.25, lo: 34.2 }], GATE_S = [{ la: 31.25, lo: 34.95 }, { la: 29.7, lo: 35.0 }];
   function isTLV(p) { return km(p, TLVP) < 40; }
   function gateFor(other) { var b = (bearing(TLVP, other) + 360) % 360; return b > 70 && b < 220 && km(TLVP, other) > 600 ? GATE_S : GATE_W; }
+  // the corridors flights to Europe really fly after the coast: north-west past Cyprus and over Antalya for central and
+  // eastern Europe, west past Rhodes and Athens for Italy, France and Spain
+  function corridor(other) {
+    var b = (bearing(TLVP, other) + 360) % 360, d = km(TLVP, other);
+    if (b >= 300 && b <= 355 && d > 900) return [{ la: 33.9, lo: 33.2 }, { la: 35.2, lo: 31.9 }, { la: 36.8, lo: 30.6 }];
+    if (b >= 272 && b < 300 && d > 1300) return [{ la: 33.3, lo: 32.0 }, { la: 35.0, lo: 28.6 }, { la: 37.2, lo: 24.0 }];
+    return [];
+  }
   // corners become curves, the way a plane turns (Chaikin), only if the curve stays out of the closed airspace
   function smooth(w) {
     if (w.length < 3) return w;
@@ -102,8 +110,8 @@
   }
   function legWay(P, Q) {
     var head = [], tail = [], a = P, b = Q;
-    if (isTLV(P)) { head = gateFor(Q); a = head[head.length - 1]; }
-    if (isTLV(Q)) { tail = gateFor(P).slice().reverse(); b = tail[0]; }
+    if (isTLV(P)) { head = gateFor(Q).concat(gateFor(Q) === GATE_W ? corridor(Q).filter(function (w) { return km(w, Q) > 250; }) : []); a = head[head.length - 1]; }
+    if (isTLV(Q)) { tail = gateFor(P).concat(gateFor(P) === GATE_W ? corridor(P).filter(function (w) { return km(w, P) > 250; }) : []).slice().reverse(); b = tail[0]; }
     var mid = wayAround(a, b);
     return smooth([P].concat(head, mid.slice(head.length ? 1 : 0, tail.length ? -1 : undefined), tail, [Q]).filter(function (p, i, l) { return !i || km(p, l[i - 1]) > 1; }));
   }
@@ -153,36 +161,36 @@
       '.jy-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}',
       '.jy-chips::-webkit-scrollbar{display:none}',
       '.jy-chips button{flex:none;border:1px solid #ffffff38;background:#071924b3;color:#fff;border-radius:999px;padding:8px 14px;font:600 14px Rubik,Assistant,sans-serif;backdrop-filter:blur(6px);cursor:pointer}',
-      '.jy-chips button[aria-pressed="true"]{background:#F2B01E;border-color:#F2B01E;color:#14202A}',
-      '.jy button:focus-visible,.jy a:focus-visible,.jy input:focus-visible{outline:3px solid #F2B01E;outline-offset:2px}',
+      '.jy-chips button[aria-pressed="true"]{background:#FFB23F;border-color:#FFB23F;color:#14202A}',
+      '.jy button:focus-visible,.jy a:focus-visible,.jy input:focus-visible{outline:3px solid #FFB23F;outline-offset:2px}',
       '.jy-load{position:absolute;inset:0;display:grid;place-items:center;font:600 16px Rubik,Assistant,sans-serif;color:#cfe6ec;z-index:1}',
       '.jy-load[hidden]{display:none}',
       '.jy-sheet{position:absolute;bottom:0;inset-inline:0;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:3}',
       '.jy-sheet>*{pointer-events:auto;width:100%;max-width:560px}',
       /* the flight: a boarding pass */
-      '.jy-pass{background:#FFFDF7;color:#12303A;border-radius:18px;box-shadow:0 14px 44px #0008;overflow:hidden}',
-      '.jy-pass .hd{display:flex;justify-content:space-between;align-items:center;background:#0B7A8C;color:#fff;padding:8px 16px;font:600 13px Rubik,Assistant,sans-serif}',
+      '.jy-pass{background:#FFFDF7;color:#0E1E33;border-radius:18px;box-shadow:0 14px 44px #0008;overflow:hidden}',
+      '.jy-pass .hd{display:flex;justify-content:space-between;align-items:center;background:#1B4F8F;color:#fff;padding:8px 16px;font:600 13px Rubik,Assistant,sans-serif}',
       '.jy-pass .jy-rt{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:10px;padding:12px 16px 6px}',
       '.jy-pass .ap b{display:block;font:800 30px/1 Rubik,Assistant,sans-serif;letter-spacing:.02em}',
-      '.jy-pass .ap span{font-size:13px;color:#4E6A73}',
+      '.jy-pass .ap span{font-size:13px;color:#5A6A80}',
       '.jy-pass .ap:last-child{text-align:left}',
       '.jy-pass .trk{position:relative;height:30px;margin-bottom:14px;border-bottom:2px dashed #B8CBD0}',
       '.jy-pass .trk i{position:absolute;bottom:-11px;inset-inline-start:0;width:22px;height:22px;transform:rotate(-90deg);transition:none}',
-      '.jy-pass .trk i svg{display:block;width:22px;height:22px;fill:#0B7A8C}',
-      '.jy-pass .trk s{position:absolute;bottom:-2px;inset-inline-start:0;height:2px;background:#F2B01E;text-decoration:none}',
+      '.jy-pass .trk i svg{display:block;width:22px;height:22px;fill:#1B4F8F}',
+      '.jy-pass .trk s{position:absolute;bottom:-2px;inset-inline-start:0;height:2px;background:#FFB23F;text-decoration:none}',
       '.jy-pass .pf{height:14px;margin:0 -2px;background:radial-gradient(circle at 0 50%,#06131D 7px,#0000 7.5px),radial-gradient(circle at 100% 50%,#06131D 7px,#0000 7.5px);position:relative}',
       '.jy-pass .pf:after{content:"";position:absolute;top:50%;inset-inline:14px;border-top:2px dashed #D9E3E5}',
       '.jy-pass .bd{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:6px 16px 4px;align-items:center}',
       '.jy-pass .st{display:grid;gap:3px;font-size:14px}',
       '.jy-pass .st b{font:700 15px Rubik,Assistant,sans-serif}',
-      '.jy-pass .st .jy-big{font:800 22px/1.1 Rubik,Assistant,sans-serif;color:#0B7A8C}',
-      '.jy-pass .st small{color:#4E6A73;font-size:13px}',
+      '.jy-pass .st .jy-big{font:800 22px/1.1 Rubik,Assistant,sans-serif;color:#1B4F8F}',
+      '.jy-pass .st small{color:#5A6A80;font-size:13px}',
       '.jy-pass .sun{margin:6px 16px 0;padding:8px 10px;border-radius:10px;background:#FFF3D6;color:#6A4A00;font-size:13.5px}',
       '.jy-ctl{display:flex;align-items:center;gap:12px;padding:10px 16px 14px}',
-      '.jy-play{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#F2B01E;color:#14202A;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 12px #F2B01E66}',
+      '.jy-play{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#FFB23F;color:#14202A;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 12px #FFB23F66}',
       '.jy-play svg{width:22px;height:22px;fill:currentColor}',
-      '.jy-ctl input{flex:1;accent-color:#0B7A8C;height:28px}',
-      '.jy-ctl .ghost{flex:none;border:1px solid #CFDCDF;background:#fff;color:#12303A;border-radius:999px;padding:6px 12px;font:600 13px Rubik,Assistant,sans-serif;cursor:pointer}',
+      '.jy-ctl input{flex:1;accent-color:#1B4F8F;height:28px}',
+      '.jy-ctl .ghost{flex:none;border:1px solid #CFDCDF;background:#fff;color:#0E1E33;border-radius:999px;padding:6px 12px;font:600 13px Rubik,Assistant,sans-serif;cursor:pointer}',
       /* the window */
       '.jy-win{position:relative;width:96px;height:124px;border-radius:44px/52px;overflow:hidden;border:7px solid #E8EEF0;box-shadow:inset 0 0 18px #0006,0 2px 0 #C9D4D7;background:linear-gradient(var(--s1,#2E7FD0),var(--s2,#9ED4F5))}',
       '.jy-win .stars{position:absolute;inset:0;opacity:var(--night,0);background-image:radial-gradient(1px 1px at 20% 20%,#fff 50%,#0000),radial-gradient(1px 1px at 70% 30%,#fff 50%,#0000),radial-gradient(1px 1px at 45% 12%,#fff 50%,#0000),radial-gradient(1px 1px at 80% 55%,#fffa 50%,#0000),radial-gradient(1px 1px at 30% 50%,#fffa 50%,#0000)}',
@@ -194,44 +202,44 @@
       '.jy-win .cl:nth-child(5){top:48%;width:24px;animation-duration:9s;animation-delay:-5s;opacity:calc(var(--co,.9)*.6)}',
       '@keyframes jycl{from{transform:translateX(130px)}to{transform:translateX(-80px)}}',
       /* landing */
-      '.jy-land{background:#FFFDF7;color:#12303A;border-radius:18px;overflow:hidden;box-shadow:0 14px 44px #0008}',
-      '.jy-land .im{aspect-ratio:16/7;background:linear-gradient(135deg,#0B7A8C,#3BA6B5) center/cover}',
+      '.jy-land{background:#FFFDF7;color:#0E1E33;border-radius:18px;overflow:hidden;box-shadow:0 14px 44px #0008}',
+      '.jy-land .im{aspect-ratio:16/7;background:linear-gradient(135deg,#1B4F8F,#3BA6B5) center/cover}',
       '.jy-land .in{padding:12px 16px 14px;display:grid;gap:8px}',
       '.jy-land h2{margin:0;font:800 22px Rubik,Assistant,sans-serif}',
-      '.jy-go{border:0;border-radius:12px;background:#0B7A8C;color:#fff;font:700 16px Rubik,Assistant,sans-serif;padding:12px 16px;cursor:pointer}',
+      '.jy-go{border:0;border-radius:12px;background:#1B4F8F;color:#fff;font:700 16px Rubik,Assistant,sans-serif;padding:12px 16px;cursor:pointer}',
       /* the days: postcards */
       '.jy-bar{display:flex;gap:8px;align-items:center}',
       '.jy-bar .lbl{flex:1;font:700 15px Rubik,Assistant,sans-serif;text-shadow:0 1px 6px #000c}',
       '.jy-bar .ghost{border:1px solid #ffffff50;background:#071924c0;color:#fff;border-radius:999px;padding:8px 12px;font:600 13px Rubik,Assistant,sans-serif;backdrop-filter:blur(6px);cursor:pointer}',
       '.jy-cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 2px;scrollbar-width:none}',
       '.jy-cards::-webkit-scrollbar{display:none}',
-      '.jy-pc{flex:none;width:min(78vw,300px);scroll-snap-align:center;background:#FFFDF7;color:#12303A;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #0007;transition:transform .35s,box-shadow .35s;cursor:pointer;position:relative}',
-      '.jy-pc[aria-current="true"]{transform:translateY(-6px);box-shadow:0 16px 40px #000a,0 0 0 3px #F2B01E}',
-      '.jy-pc .jy-ph{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#0B7A8C,#3BA6B5);display:grid;place-items:center;font-size:40px}',
+      '.jy-pc{flex:none;width:min(78vw,300px);scroll-snap-align:center;background:#FFFDF7;color:#0E1E33;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #0007;transition:transform .35s,box-shadow .35s;cursor:pointer;position:relative}',
+      '.jy-pc[aria-current="true"]{transform:translateY(-6px);box-shadow:0 16px 40px #000a,0 0 0 3px #FFB23F}',
+      '.jy-pc .jy-ph{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1B4F8F,#3BA6B5);display:grid;place-items:center;font-size:40px}',
       '.jy-pc .jy-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
-      '.jy-pc .stamp{z-index:2;position:absolute;top:8px;inset-inline-start:8px;width:38px;height:38px;border-radius:50%;background:#FFFDF7;color:#0B7A8C;display:grid;place-items:center;font:800 17px Rubik,Assistant,sans-serif;border:2px dashed #0B7A8C;transform:rotate(-8deg);box-shadow:0 2px 6px #0004}',
+      '.jy-pc .stamp{z-index:2;position:absolute;top:8px;inset-inline-start:8px;width:38px;height:38px;border-radius:50%;background:#FFFDF7;color:#1B4F8F;display:grid;place-items:center;font:800 17px Rubik,Assistant,sans-serif;border:2px dashed #1B4F8F;transform:rotate(-8deg);box-shadow:0 2px 6px #0004}',
       '.jy-pc .bd{padding:10px 12px 12px;display:grid;gap:4px}',
-      '.jy-pc .tm{font:700 13px Rubik,Assistant,sans-serif;color:#0B7A8C}',
+      '.jy-pc .tm{font:700 13px Rubik,Assistant,sans-serif;color:#1B4F8F}',
       '.jy-pc h3{margin:0;font:800 17px/1.25 Rubik,Assistant,sans-serif}',
       '.jy-pc p{margin:0;font-size:13.5px;color:#36525B}',
       '.jy-pc .leg{color:#6A4A00}',
       '.jy-pc .jy-row{display:flex;gap:8px;margin-top:4px}',
-      '.jy-pc .jy-row a{flex:1;text-align:center;border-radius:10px;padding:8px;background:#0B7A8C;color:#fff;font:700 14px Rubik,Assistant,sans-serif;text-decoration:none}',
-      '.jy-pc .jy-row a.l{background:#E5F1F3;color:#0B7A8C}',
+      '.jy-pc .jy-row a{flex:1;text-align:center;border-radius:10px;padding:8px;background:#1B4F8F;color:#fff;font:700 14px Rubik,Assistant,sans-serif;text-decoration:none}',
+      '.jy-pc .jy-row a.l{background:#E6EDF8;color:#1B4F8F}',
       '.jy .cr{font-size:11px;color:#6B8189;margin:0}',
       '.jy .cr a{color:inherit}',
       /* map markers */
-      '.jy-apt{font:800 13px Rubik,Assistant,sans-serif;color:#14202A;background:#F2B01E;border-radius:8px;padding:3px 7px;box-shadow:0 2px 8px #0006}',
-      '.jy-pin{width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:#0B7A8C center/cover;box-shadow:0 4px 12px #0007;display:grid;place-items:center;color:#fff;font:800 16px Rubik,Assistant,sans-serif;cursor:pointer;transform:scale(.85);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}',
-      '.jy-pin.on{transform:scale(1.18);border-color:#F2B01E}',
+      '.jy-apt{font:800 13px Rubik,Assistant,sans-serif;color:#14202A;background:#FFB23F;border-radius:8px;padding:3px 7px;box-shadow:0 2px 8px #0006}',
+      '.jy-pin{width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:#1B4F8F center/cover;box-shadow:0 4px 12px #0007;display:grid;place-items:center;color:#fff;font:800 16px Rubik,Assistant,sans-serif;cursor:pointer;transform:scale(.85);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}',
+      '.jy-pin.on{transform:scale(1.18);border-color:#FFB23F}',
       '.jy-pin b{display:none!important}.jy-pin.has b{display:grid!important}',
-      '.jy-pin b{position:absolute;top:-6px;inset-inline-end:-6px;min-width:20px;height:20px;border-radius:10px;background:#F2B01E;color:#14202A;font-size:12px;display:grid;place-items:center;padding:0 4px}',
+      '.jy-pin b{position:absolute;top:-6px;inset-inline-end:-6px;min-width:20px;height:20px;border-radius:10px;background:#FFB23F;color:#14202A;font-size:12px;display:grid;place-items:center;padding:0 4px}',
       '.jy-pin.h{background:#14202A;font-size:20px}',
       '.jy-recording .jy-chips{visibility:hidden}',
-      '.jy-vid{background:#FFFDF7;color:#12303A;border-radius:18px;box-shadow:0 14px 44px #0008;padding:12px;display:grid;gap:10px}',
+      '.jy-vid{background:#FFFDF7;color:#0E1E33;border-radius:18px;box-shadow:0 14px 44px #0008;padding:12px;display:grid;gap:10px}',
       '.jy-vid video{width:100%;max-height:46vh;border-radius:12px;background:#000;object-fit:contain}',
       '.jy-vid h2{margin:0;font:800 19px Rubik,Assistant,sans-serif}',
-      '.jy-vid .bar{height:8px;border-radius:4px;background:#E5F1F3;overflow:hidden}.jy-vid .bar i{display:block;height:100%;width:0;background:#0B7A8C}',
+      '.jy-vid .bar{height:8px;border-radius:4px;background:#E6EDF8;overflow:hidden}.jy-vid .bar i{display:block;height:100%;width:0;background:#1B4F8F}',
       '.jy-vid .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
       '.jy-vid a.jy-go{text-align:center;text-decoration:none}',
       '.jy-note{background:#071924d9;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;text-align:center}',
@@ -249,7 +257,7 @@
     g.translate(s / 2, s / 2); g.scale(s / 26, s / 26); g.translate(-12, -12.5);
     var p = new Path2D('M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z');
     g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 3; g.shadowOffsetY = 1.2; g.fillStyle = '#FFFFFF'; g.fill(p);
-    g.shadowColor = 'transparent'; g.lineWidth = 1.1; g.strokeStyle = '#0B7A8C'; g.stroke(p);
+    g.shadowColor = 'transparent'; g.lineWidth = 1.1; g.strokeStyle = '#1B4F8F'; g.stroke(p);
     return g.getImageData(0, 0, s, s);
   }
 
@@ -268,13 +276,19 @@
     el.className = 'jy'; el.dir = 'rtl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-label', (data.flight ? 'הטיסה והמסלול ב' : 'המסלול ב') + data.dest.n);
     el.innerHTML = '<div class="jy-map"></div><div class="jy-load" role="status">מכינים את המפה…</div>'
-      + '<div class="jy-top"><button class="jy-x" aria-label="סגירה">✕</button><div class="jy-chips" role="group" aria-label="חלקי הטיול"></div></div>'
+      + '<div class="jy-top"><button class="jy-x" aria-label="סגירה">✕</button><div class="jy-chips" role="group" aria-label="חלקי הטיול"></div><button class="jy-x jy-sat" aria-label="תצלום לוויין" aria-pressed="false" title="תצלום לוויין">🛰️</button></div>'
       + '<div class="jy-sheet" aria-live="polite"></div>';
     document.body.appendChild(el);
     J = { data: data, el: el, map: null, mode: null, photos: {}, city: null, raf: 0, timers: [], markers: [], ret: document.activeElement, prevOverflow: document.body.style.overflow };
     document.body.style.overflow = 'hidden';
     try { history.pushState({ jy: 1 }, '', '#journey'); J.pushed = true; } catch (e) {}
     el.querySelector('.jy-x').onclick = function () { close(); };
+    // the ground from space (Sentinel-2 cloudless by EOX, Copernicus data), under the names and the routes
+    el.querySelector('.jy-sat').onclick = function () {
+      var m = J && J.map, b = this; if (!m || !m.isStyleLoaded()) return; var on = b.getAttribute('aria-pressed') !== 'true';
+      if (on && !m.getSource('jy-sat')) { m.addSource('jy-sat', { type: 'raster', tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg'], tileSize: 256, maxzoom: 15, attribution: 'Sentinel-2 cloudless 2024 by EOX (Copernicus)' }); var fs = m.getStyle().layers.filter(function (l) { return l.type === 'symbol'; })[0]; m.addLayer({ id: 'jy-sat', type: 'raster', source: 'jy-sat', paint: { 'raster-fade-duration': 250 } }, fs && fs.id); }
+      if (m.getLayer('jy-sat')) m.setLayoutProperty('jy-sat', 'visibility', on ? 'visible' : 'none'); b.setAttribute('aria-pressed', String(on)); b.style.background = on ? '#FFB23F' : '';
+    };
     J.key = function (e) { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', J.key);
     chips();
@@ -361,10 +375,10 @@
     ['jy-night', 'jy-route', 'jy-done', 'jy-plane', 'jy-day', 'jy-dayd'].forEach(function (id) { if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: EMPTY }); });
     map.addLayer({ id: 'jy-night', type: 'fill', source: 'jy-night', paint: { 'fill-color': '#04101C', 'fill-opacity': 0.38 } });
     map.addLayer({ id: 'jy-route', type: 'line', source: 'jy-route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-opacity': 0.75, 'line-width': 2, 'line-dasharray': [1.5, 2] } });
-    map.addLayer({ id: 'jy-done', type: 'line', source: 'jy-done', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#F2B01E', 'line-width': 4 } });
-    map.addLayer({ id: 'jy-day', type: 'line', source: 'jy-day', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0B7A8C', 'line-opacity': 0.55, 'line-width': 3, 'line-dasharray': [1, 1.6] } });
+    map.addLayer({ id: 'jy-done', type: 'line', source: 'jy-done', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#FFB23F', 'line-width': 4 } });
+    map.addLayer({ id: 'jy-day', type: 'line', source: 'jy-day', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1B4F8F', 'line-opacity': 0.55, 'line-width': 3, 'line-dasharray': [1, 1.6] } });
     map.addLayer({ id: 'jy-dayc', type: 'line', source: 'jy-dayd', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 9 } });
-    map.addLayer({ id: 'jy-dayd', type: 'line', source: 'jy-dayd', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0B7A8C', 'line-width': 5 } });
+    map.addLayer({ id: 'jy-dayd', type: 'line', source: 'jy-dayd', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1B4F8F', 'line-width': 5 } });
     map.addLayer({ id: 'jy-plane', type: 'symbol', source: 'jy-plane', layout: { 'icon-image': 'jy-plane', 'icon-rotate': ['get', 'b'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 5, 0.9, 10, 1.1] } });
     // what lies under the plane: the water layers and the place names of the style
     J.water = map.getStyle().layers.filter(function (l) { return l.type === 'fill' && l['source-layer'] === 'water'; }).map(function (l) { return l.id; });
@@ -390,12 +404,12 @@
     sheet.innerHTML = '<div class="jy-pass">'
       + '<div class="hd"><span>HaniaGo · טיסה ל' + esc(d.dest.n) + (fl.no ? ' · ' + esc(fl.no) : '') + '</span><span>' + esc(dayText(dep)) + '</span></div>'
       + '<div class="jy-rt"><div class="ap"><b>TLV</b><span>נתב״ג ' + depIL + '</span></div><div class="trk"><s></s><i>' + PLANE_SVG + '</i></div><div class="ap"><b>' + esc((d.dest.code || '').toUpperCase() || '✈') + '</b><span>' + esc(d.dest.n) + ' ' + (tz ? clock(tz, arr) : clock('Asia/Jerusalem', arr)) + '</span></div></div>'
-      + (F.hub ? '<p class="sun" style="background:#E5F1F3;color:#0B5A66;margin-top:0">🛬 עצירה ב' + esc(F.hub.n) + ' (' + F.hub.code + ') בדרך. הזמן כולל את העצירה.</p>' : '')
+      + (F.hub ? '<p class="sun" style="background:#E6EDF8;color:#0B5A66;margin-top:0">🛬 עצירה ב' + esc(F.hub.n) + ' (' + F.hub.code + ') בדרך. הזמן כולל את העצירה.</p>' : '')
       + '<div class="pf" aria-hidden="true"></div>'
       + '<div class="bd"><div class="jy-win" aria-hidden="true"><i class="stars"></i><i class="sunb"></i><i class="cl"></i><i class="cl"></i><i class="cl"></i><i class="gr"></i></div>'
       + '<div class="st"><span class="jy-big" data-k="t"></span><small data-k="t2"></small><b data-k="d"></b><small data-k="u"></small></div></div>'
       + (F.sun ? '<p class="sun">' + esc(F.sun) + '</p>' : '')
-      + (F.guess ? '<p class="sun" style="background:#E5F1F3;color:#0B5A66">השעה היא לדוגמה (10:00). בוחרים טיסה במסך הטיסה, וכאן יופיעו השעות שלכם.</p>' : '')
+      + (F.guess ? '<p class="sun" style="background:#E6EDF8;color:#0B5A66">השעה היא לדוגמה (10:00). בוחרים טיסה במסך הטיסה, וכאן יופיעו השעות שלכם.</p>' : '')
       + '<div class="jy-ctl"><button class="jy-play" aria-label="המראה">' + PLAY + '</button><input type="range" min="0" max="1000" value="0" aria-label="איפה המטוס בטיסה"><button class="ghost" data-a="rec" aria-label="סרטון של כל הטיול לשיתוף">🎬 סרטון</button></div></div>';
     var btn = sheet.querySelector('.jy-play'), rng = sheet.querySelector('input');
     btn.onclick = function () { F.playing ? pause() : play(); };
@@ -522,8 +536,8 @@
     if (ready()) { J.map.flyTo({ center: [d.hotel.lo, d.hotel.la], zoom: 12.6, pitch: 50, bearing: -18, duration: REDUCE ? 0 : 4200, essential: true }); later(function () { ['jy-night', 'jy-route', 'jy-done', 'jy-plane'].forEach(function (id) { setData(id, EMPTY); }); clearMarkers(); }, REDUCE ? 0 : 1800); }
     sheet.innerHTML = '<div class="jy-land"><div class="im" data-city role="img" aria-label="' + esc(d.dest.n) + '"' + (c ? ' style="background-image:url(\'' + esc(c.src) + '\')"' : '') + '></div>'
       + '<div class="in"><h2>נחתתם ב' + esc(d.dest.n) + ' 🎉</h2>' + (d.days.length ? '<button class="jy-go" data-a="d0">ממשיכים ל' + esc(d.days[0].label || 'יום 1') + ' ›</button>' : '')
-      + '<button class="jy-go" style="background:#F2B01E;color:#14202A" data-a="rec">🎬 סרטון של כל הטיול לשיתוף</button>'
-      + '<button class="jy-go" style="background:#E5F1F3;color:#0B7A8C" data-a="again">לראות את הטיסה שוב</button>'
+      + '<button class="jy-go" style="background:#FFB23F;color:#14202A" data-a="rec">🎬 סרטון של כל הטיול לשיתוף</button>'
+      + '<button class="jy-go" style="background:#E6EDF8;color:#1B4F8F" data-a="again">לראות את הטיסה שוב</button>'
       + '<p class="cr" data-cityc>' + (c ? creditIn(c) : '') + '</p></div></div>';
     sheet.querySelector('[data-a="again"]').onclick = function () { go('flight', true); };
     sheet.querySelector('[data-a="rec"]').onclick = record;
@@ -735,7 +749,7 @@
       say('מסיימים את הסרטון…');
       fixMp4(raw).then(function (b) { if (J) done(b, type); });
     };
-    sheet.innerHTML = '<div class="jy-vid"><h2>🎬 מכינים את הסרטון של הטיול…</h2><div class="bar"><i></i></div><p class="cr" data-k="vs">אוספים את התמונות</p><button class="jy-go" style="background:#E5F1F3;color:#0B7A8C" data-a="cancel">ביטול</button></div>';
+    sheet.innerHTML = '<div class="jy-vid"><h2>🎬 מכינים את הסרטון של הטיול…</h2><div class="bar"><i></i></div><p class="cr" data-k="vs">אוספים את התמונות</p><button class="jy-go" style="background:#E6EDF8;color:#1B4F8F" data-a="cancel">ביטול</button></div>';
     sheet.querySelector('[data-a="cancel"]').onclick = function () { R.cancel = true; try { if (rec.state !== 'inactive') rec.stop(); else rec.onstop(); } catch (e) {} };
     var say = function (t) { var n = J && J.el.querySelector('[data-k="vs"]'); if (n) n.textContent = t; };
     var barTo = function (f) { var n = J && J.el.querySelector('.jy-vid .bar i'); if (n) n.style.width = Math.round(f * 100) + '%'; };
@@ -842,16 +856,16 @@
   function photoScene(g, sc, f) {
     var W = V.W, H = V.H;
     if (sc.im) cover(g, sc.im, 0, 0, W, H, 1 + 0.08 * f);
-    else { var gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0B2E3D'); gr.addColorStop(1, '#0B7A8C'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.font = '200px ' + FONT; g.textAlign = 'center'; g.fillText(sc.icon || '✈️', W / 2, H * 0.45); }
+    else { var gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0F2A4D'); gr.addColorStop(1, '#1B4F8F'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.font = '200px ' + FONT; g.textAlign = 'center'; g.fillText(sc.icon || '✈️', W / 2, H * 0.45); }
     var sh = g.createLinearGradient(0, H * 0.5, 0, H); sh.addColorStop(0, 'rgba(6,19,29,0)'); sh.addColorStop(1, 'rgba(6,19,29,.92)'); g.fillStyle = sh; g.fillRect(0, H * 0.5, W, H * 0.5);
     var up = Math.min(1, f * 4), y = H - 190 + (1 - up) * 40;
     g.globalAlpha = up; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 64px ' + FONT;
     wrap(g, sc.t, W - 88, 2).forEach(function (l, i, a) { g.fillText(l, W - 44, y - (a.length - 1 - i) * 72); });
-    g.font = '600 32px ' + FONT; g.fillStyle = '#CFE6EC'; g.fillText(wrap(g, sc.s, W - 88, 1)[0] || '', W - 44, y + 52);
+    g.font = '600 32px ' + FONT; g.fillStyle = '#D3DFF0'; g.fillText(wrap(g, sc.s, W - 88, 1)[0] || '', W - 44, y + 52);
     g.globalAlpha = 1;
     if (sc.im && sc.ph) { g.font = '500 19px ' + FONT; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(wrap(g, credLine(sc.ph), W - 88, 1)[0], W - 44, H - 40); }
-    if (sc.end) { g.textAlign = 'left'; g.font = '800 30px ' + FONT; g.fillStyle = '#F2B01E'; g.fillText('HaniaGo', 44, H - 40); }
-    g.textAlign = 'left'; g.font = '800 28px ' + FONT; g.fillStyle = '#F2B01E'; if (!sc.end) g.fillText('HaniaGo', 44, 70);
+    if (sc.end) { g.textAlign = 'left'; g.font = '800 30px ' + FONT; g.fillStyle = '#FFB23F'; g.fillText('HaniaGo', 44, H - 40); }
+    g.textAlign = 'left'; g.font = '800 28px ' + FONT; g.fillStyle = '#FFB23F'; if (!sc.end) g.fillText('HaniaGo', 44, 70);
   }
   function badge(g, x, y, txt, bg, fg, size) {
     g.font = '800 ' + (size || 24) + 'px ' + FONT; var w = g.measureText(txt).width + 22, h = (size || 24) + 12;
@@ -859,11 +873,11 @@
   }
   function paintFlight(g, F, p, title) {
     var W = V.W, H = V.H, d = J.data, k = mapImage(g);
-    [[F.A, F.cA], [F.B, F.cB]].concat(F.hub ? [[F.hub, F.hub.code]] : []).forEach(function (a) { var q = J.map.project([a[0].lo, a[0].la]); badge(g, q.x * k, q.y * k - 30, a[1] || d.dest.n, '#F2B01E', '#14202A', 26); });
+    [[F.A, F.cA], [F.B, F.cB]].concat(F.hub ? [[F.hub, F.hub.code]] : []).forEach(function (a) { var q = J.map.project([a[0].lo, a[0].la]); badge(g, q.x * k, q.y * k - 30, a[1] || d.dest.n, '#FFB23F', '#14202A', 26); });
     var top = g.createLinearGradient(0, 0, 0, 260); top.addColorStop(0, 'rgba(6,19,29,.88)'); top.addColorStop(1, 'rgba(6,19,29,0)'); g.fillStyle = top; g.fillRect(0, 0, W, 260);
     g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 58px ' + FONT; g.fillText(title, W - 44, 104);
-    g.font = '600 30px ' + FONT; g.fillStyle = '#CFE6EC'; g.fillText(dayText(F.dep) + ', ' + num(F.dist) + ' ק״מ, ' + dur(F.mins), W - 44, 152);
-    g.textAlign = 'left'; g.font = '800 28px ' + FONT; g.fillStyle = '#F2B01E'; g.fillText('HaniaGo', 44, 100);
+    g.font = '600 30px ' + FONT; g.fillStyle = '#D3DFF0'; g.fillText(dayText(F.dep) + ', ' + num(F.dist) + ' ק״מ, ' + dur(F.mins), W - 44, 152);
+    g.textAlign = 'left'; g.font = '800 28px ' + FONT; g.fillStyle = '#FFB23F'; g.fillText('HaniaGo', 44, 100);
     var y0 = H - 330, x0 = 32, pw = W - 64;
     g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 24; g.fillStyle = '#FFFDF7'; rr(g, x0, y0, pw, 290, 26); g.fill(); g.restore();
     var t = new Date(F.dep.getTime() + p * F.mins * 6e4), alt = sunAlt(F.pos || F.A, t), sk = skyOf(alt), wx = x0 + 28, wy = y0 + 28, ww = 132, wh = 172;
@@ -877,18 +891,18 @@
     g.fillStyle = 'rgb(' + gc.map(function (c) { return Math.round(c * dk); }).join(',') + ')'; g.fillRect(wx, wy + wh * 0.72, ww, wh * 0.28);
     g.restore(); g.lineWidth = 9; g.strokeStyle = '#E8EEF0'; rr(g, wx, wy, ww, wh, 60); g.stroke();
     var rx = x0 + pw - 30;
-    g.textAlign = 'right'; g.fillStyle = '#0B7A8C'; g.font = '800 50px ' + FONT; g.fillText('בישראל ' + clock('Asia/Jerusalem', t), rx, y0 + 76);
-    g.fillStyle = '#4E6A73'; g.font = '600 28px ' + FONT;
+    g.textAlign = 'right'; g.fillStyle = '#1B4F8F'; g.font = '800 50px ' + FONT; g.fillText('בישראל ' + clock('Asia/Jerusalem', t), rx, y0 + 76);
+    g.fillStyle = '#5A6A80'; g.font = '600 28px ' + FONT;
     if (F.tz && F.tz !== 'Asia/Jerusalem') g.fillText('ב' + d.dest.n + ' ' + clock(F.tz, t), rx, y0 + 118);
-    g.fillStyle = '#12303A'; g.font = '700 28px ' + FONT;
+    g.fillStyle = '#0E1E33'; g.font = '700 28px ' + FONT;
     g.fillText(p <= 0 ? 'לפני ההמראה' : p >= 1 ? 'נוחתים!' : 'עוד ' + dur(F.mins * (1 - p)) + ', ' + num(F.dist * p) + ' ק״מ', rx, y0 + 162);
-    g.fillStyle = '#4E6A73'; g.font = '500 25px ' + FONT;
+    g.fillStyle = '#5A6A80'; g.font = '500 25px ' + FONT;
     var u = (F.uText || '').replace('מתחתיכם', 'מתחתינו'); if (u && p > 0 && p < 1) g.fillText(u.length > 34 ? u.slice(0, 33) + '…' : u, rx, y0 + 198);
     var bx1 = x0 + pw - 30, bx0 = x0 + 30, by = y0 + 250, px = bx1 - (bx1 - bx0) * p;
     g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = '#D9E3E5'; g.beginPath(); g.moveTo(bx0, by); g.lineTo(bx1, by); g.stroke();
-    g.strokeStyle = '#F2B01E'; g.beginPath(); g.moveTo(bx1, by); g.lineTo(px, by); g.stroke();
-    g.save(); g.translate(px, by); g.rotate(-Math.PI / 2); g.scale(1.7, 1.7); g.translate(-12, -12.5); g.fillStyle = '#0B7A8C'; g.fill(new Path2D(PLANE_PATH)); g.restore();
-    g.font = '800 24px ' + FONT; g.fillStyle = '#12303A'; g.textAlign = 'right'; g.fillText(F.cA || '', bx1, by - 18); g.textAlign = 'left'; g.fillText(F.cB || '', bx0, by - 18);
+    g.strokeStyle = '#FFB23F'; g.beginPath(); g.moveTo(bx1, by); g.lineTo(px, by); g.stroke();
+    g.save(); g.translate(px, by); g.rotate(-Math.PI / 2); g.scale(1.7, 1.7); g.translate(-12, -12.5); g.fillStyle = '#1B4F8F'; g.fill(new Path2D(PLANE_PATH)); g.restore();
+    g.font = '800 24px ' + FONT; g.fillStyle = '#0E1E33'; g.textAlign = 'right'; g.fillText(F.cA || '', bx1, by - 18); g.textAlign = 'left'; g.fillText(F.cB || '', bx0, by - 18);
     g.textAlign = 'center'; g.font = '500 19px ' + FONT; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('go.hania360.com · מפה: OpenFreeMap, OpenStreetMap', W / 2, H - 12);
   }
   // a day: the route drawn stop by stop over the map, and a postcard of each place as the line reaches it
@@ -905,19 +919,19 @@
     st.forEach(function (s, i) {
       if (i > cur || (i === cur && part < 0.98 && i > 0)) return;
       var q = J.map.project([s.lo, s.la]), x = q.x * k, y = q.y * k, on = i === cur, r = on ? 40 : 26, im = i ? sc.imgs && sc.imgs[i] : null;
-      g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 10; g.fillStyle = s.hotel ? '#14202A' : '#0B7A8C'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore();
+      g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 10; g.fillStyle = s.hotel ? '#14202A' : '#1B4F8F'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore();
       var img = i && J.vimgs ? J.vimgs[key(s)] : null;
       if (img) { g.save(); g.beginPath(); g.arc(x, y, r - 4, 0, 7); g.clip(); cover(g, img, x - r, y - r, r * 2, r * 2); g.restore(); }
-      g.lineWidth = 5; g.strokeStyle = on ? '#F2B01E' : '#fff'; g.beginPath(); g.arc(x, y, r - 2, 0, 7); g.stroke();
+      g.lineWidth = 5; g.strokeStyle = on ? '#FFB23F' : '#fff'; g.beginPath(); g.arc(x, y, r - 2, 0, 7); g.stroke();
       if (s.hotel) { g.font = (r) + 'px ' + FONT; g.textAlign = 'center'; g.fillText('🏨', x, y + r * 0.35); }
       else if (!img) { g.font = '800 ' + Math.round(r * 0.9) + 'px ' + FONT; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(String(i), x, y + r * 0.32); }
-      else badge(g, x + r * 0.75, y - r * 0.75, String(i), '#F2B01E', '#14202A', 20);
+      else badge(g, x + r * 0.75, y - r * 0.75, String(i), '#FFB23F', '#14202A', 20);
     });
     // the title of the day
     var top = g.createLinearGradient(0, 0, 0, 230); top.addColorStop(0, 'rgba(6,19,29,.9)'); top.addColorStop(1, 'rgba(6,19,29,0)'); g.fillStyle = top; g.fillRect(0, 0, W, 230);
     var x = sc.dl.x; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 60px ' + FONT; g.fillText(x.short || ('יום ' + (sc.dl.i + 1)), W - 44, 100);
-    g.font = '600 30px ' + FONT; g.fillStyle = '#CFE6EC'; g.fillText((x.label || '').replace(/^יום \d+\s*·\s*/, '') + (x.label ? ', ' : '') + n + ' עצירות ב' + J.data.dest.n, W - 44, 146);
-    g.textAlign = 'left'; g.font = '800 28px ' + FONT; g.fillStyle = '#F2B01E'; g.fillText('HaniaGo', 44, 96);
+    g.font = '600 30px ' + FONT; g.fillStyle = '#D3DFF0'; g.fillText((x.label || '').replace(/^יום \d+\s*·\s*/, '') + (x.label ? ', ' : '') + n + ' עצירות ב' + J.data.dest.n, W - 44, 146);
+    g.textAlign = 'left'; g.font = '800 28px ' + FONT; g.fillStyle = '#FFB23F'; g.fillText('HaniaGo', 44, 96);
     // the postcard of the place just reached
     var pc = part >= 0.98 ? cur : cur - 1;
     if (pc >= 1) {
@@ -927,12 +941,12 @@
       g.globalAlpha = up; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 26; g.fillStyle = '#FFFDF7'; rr(g, cx, cy, cw, ch, 26); g.fill(); g.restore();
       var px = cx + 22, py = cy + 22, pw = 250, ph2 = ch - 44;
       g.save(); rr(g, px, py, pw, ph2, 18); g.clip();
-      if (img2) cover(g, img2, px, py, pw, ph2, 1 + since / 20000); else { var gg = g.createLinearGradient(px, py, px + pw, py + ph2); gg.addColorStop(0, '#0B7A8C'); gg.addColorStop(1, '#3BA6B5'); g.fillStyle = gg; g.fillRect(px, py, pw, ph2); g.font = '90px ' + FONT; g.textAlign = 'center'; g.fillText('📍', px + pw / 2, py + ph2 / 2 + 30); }
+      if (img2) cover(g, img2, px, py, pw, ph2, 1 + since / 20000); else { var gg = g.createLinearGradient(px, py, px + pw, py + ph2); gg.addColorStop(0, '#1B4F8F'); gg.addColorStop(1, '#3BA6B5'); g.fillStyle = gg; g.fillRect(px, py, pw, ph2); g.font = '90px ' + FONT; g.textAlign = 'center'; g.fillText('📍', px + pw / 2, py + ph2 / 2 + 30); }
       g.restore();
-      badge(g, px + pw - 22, py + 26, String(cur), '#FFFDF7', '#0B7A8C', 24);
+      badge(g, px + pw - 22, py + 26, String(cur), '#FFFDF7', '#1B4F8F', 24);
       var rx = cx + cw - 26, tw = cw - pw - 70; g.textAlign = 'right';
-      if (s.t) { g.font = '700 28px ' + FONT; g.fillStyle = '#0B7A8C'; g.fillText(s.t, rx, cy + 58); }
-      g.font = '800 38px ' + FONT; g.fillStyle = '#12303A'; var nl = wrap(g, s.n, tw, 2); nl.forEach(function (l, i) { g.fillText(l, rx, cy + 104 + i * 44); });
+      if (s.t) { g.font = '700 28px ' + FONT; g.fillStyle = '#1B4F8F'; g.fillText(s.t, rx, cy + 58); }
+      g.font = '800 38px ' + FONT; g.fillStyle = '#0E1E33'; var nl = wrap(g, s.n, tw, 2); nl.forEach(function (l, i) { g.fillText(l, rx, cy + 104 + i * 44); });
       var yy = cy + 104 + nl.length * 44 + 6; g.font = '500 24px ' + FONT; g.fillStyle = '#36525B';
       if (s.rec) { wrap(g, s.rec, tw, 2).forEach(function (l, i) { g.fillText(l, rx, yy + i * 30); }); yy += 66; }
       g.fillStyle = '#6A4A00'; g.font = '600 22px ' + FONT; g.fillText(wrap(g, legText(st[cur - 1], s, J.data.car).replace(/^\S+\s/, ''), tw, 1)[0] || '', rx, Math.min(yy, cy + ch - 46));
@@ -953,8 +967,8 @@
     J.urls = (J.urls || []).concat(url);
     var sheet = J.el.querySelector('.jy-sheet');
     sheet.innerHTML = '<div class="jy-vid"><h2>הסרטון של הטיול מוכן 🎬</h2><video src="' + url + '" controls playsinline muted autoplay loop></video>'
-      + '<div class="two">' + (share ? '<button class="jy-go" data-a="share">שיתוף</button>' : '') + '<a class="jy-go" ' + (share ? 'style="background:#E5F1F3;color:#0B7A8C" ' : '') + 'href="' + url + '" download="' + esc(name) + '">שמירה במכשיר</a>' + (share ? '' : '<button class="jy-go" style="background:#E5F1F3;color:#0B7A8C" data-a="back">חזרה</button>') + '</div>'
-      + (share ? '<button class="jy-go" style="background:#E5F1F3;color:#0B7A8C" data-a="back">חזרה</button>' : '')
+      + '<div class="two">' + (share ? '<button class="jy-go" data-a="share">שיתוף</button>' : '') + '<a class="jy-go" ' + (share ? 'style="background:#E6EDF8;color:#1B4F8F" ' : '') + 'href="' + url + '" download="' + esc(name) + '">שמירה במכשיר</a>' + (share ? '' : '<button class="jy-go" style="background:#E6EDF8;color:#1B4F8F" data-a="back">חזרה</button>') + '</div>'
+      + (share ? '<button class="jy-go" style="background:#E6EDF8;color:#1B4F8F" data-a="back">חזרה</button>' : '')
       + '<p class="cr">' + (mp4 ? '' : 'הסרטון בפורמט WebM. בוואטסאפ באייפון עדיף לשמור ולשלוח מהגלריה, או להקליט שוב מספארי. ') + 'הסרטון נשמר רק אצלכם, הוא לא עולה לשום שרת.</p></div>';
     var sb = sheet.querySelector('[data-a="share"]');
     if (sb) sb.onclick = function () { navigator.share({ files: [file], title: 'הטיול שלנו ל' + J.data.dest.n, text: 'הטיול שלנו ל' + J.data.dest.n + ' ✈️' }).catch(function () {}); };
