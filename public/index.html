@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0B7A8C">
+<meta name="theme-color" content="#0F2A4D">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
@@ -53,7 +53,7 @@ ol.steps2{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;
 </style>
 <title>HaniaGo: תכנון טיול, מהבית ועד המלון</title>
 <link rel="canonical" href="https://go.hania360.com/">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Assistant:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800;900&family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700&display=swap">
 <style>
 /* Layout: one phone-width column, a boarding-pass trip header on top, five steps in a fixed bottom bar */
 :root{
@@ -193,12 +193,106 @@ nav button.on{background:var(--sea-soft);color:var(--ink)}
     two.parentNode.insertBefore(twenty, two);
   })(window, document, 'script', 'https://lma.stay22.com/letmeallez.js');
 </script>
+
+<style>
+/* ===== HaniaGo 2.0: "night flight". Midnight blue, runway amber, destination names set like a departures board. ===== */
+:root{--bg:#F1F4F9;--surface:#FFFFFF;--ink:#0E1E33;--muted:#5A6A80;--line:#DDE4EE;--sea:#1B4F8F;--on-sea:#FFFFFF;--sea-soft:#E4ECF8;--sun:#FFB23F;--on-sun:#2B1A00;--good:#15845A;--bad:#C2413A;
+  --night:#0F2A4D;--night2:#183D6B;--glow:0 1px 0 rgba(14,30,51,.04),0 10px 30px rgba(14,30,51,.07);
+  --display:'Rubik','Assistant','Arial Hebrew',Arial,sans-serif;--place:'Frank Ruhl Libre','Rubik',serif;--body:'Assistant','Rubik','Arial Hebrew',Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#08121F;--surface:#101E33;--ink:#E8EEF8;--muted:#93A3BC;--line:#22324D;--sea:#6AA8FF;--on-sea:#061428;--sea-soft:#15284A;--sun:#FFC264;--on-sun:#2B1A00;--good:#52C792;--bad:#F27D76;--glow:0 10px 30px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#08121F;--surface:#101E33;--ink:#E8EEF8;--muted:#93A3BC;--line:#22324D;--sea:#6AA8FF;--on-sea:#061428;--sea-soft:#15284A;--sun:#FFC264;--on-sun:#2B1A00;--good:#52C792;--bad:#F27D76;--glow:0 10px 30px rgba(0,0,0,.35)}
+body{font-size:16px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.2px}
+h2{font-size:24px}h3{font-size:17px;font-weight:700}
+.wrap{gap:14px;padding-block:0 120px}
+.card{border-radius:20px;padding:16px;border:1px solid var(--line);box-shadow:var(--glow);gap:12px}
+.card.sel{border:1.5px solid var(--sea)}
+button,a.btn{border-radius:14px;font-family:var(--display);font-weight:600}
+button.on,a.btn.pri,button.pri{background:var(--sea);border-color:var(--sea)}
+input,select,textarea{border-radius:12px;background:var(--surface)}
+.tag{background:var(--sea-soft);color:var(--sea)}
+/* the top bar */
+.top{position:sticky;top:0;z-index:40;margin-inline:-16px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{display:flex;align-items:center;gap:8px;font:800 22px var(--display)}
+.logo::before{content:"";width:30px;height:30px;border-radius:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%230F2A4D'/%3E%3Cpath d='M9 20.5 30 11l-6.5 19-4.2-7.6L9 20.5Z' fill='%23fff'/%3E%3Ccircle cx='29.5' cy='28.5' r='3.5' fill='%23FFB23F'/%3E%3C/svg%3E") center/cover}
+.logo span{color:var(--sun)}
+.top button{border-radius:999px;min-height:38px;padding:0 14px;font-size:14px}
+#beta{font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:12px;background:var(--sea-soft);color:var(--ink)}
+#beta button{min-height:30px!important;padding:0 10px!important;font-size:12.5px}
+/* the journey: six stations, always on top, the plane at the station you are on */
+.jr{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:35;margin-inline:-16px;padding:8px 12px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.jr .jh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 6px;font:600 13px var(--display);color:var(--muted)}
+.jr .jh b{color:var(--ink);font-weight:800;font-size:15px}
+.jr ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.jr ol::before{content:"";position:absolute;top:17px;inset-inline:8%;border-top:2.5px dashed var(--line)}
+.jr .fill{position:absolute;top:16px;inset-inline-start:8%;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--sun),var(--sea));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.jr li{position:relative;z-index:1}
+.jr li button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;font:600 11.5px/1.15 var(--display);color:var(--muted);text-align:center}
+.jr li i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);font-size:17px;transition:transform .3s,background .3s,border-color .3s}
+.jr li.done i{border-color:var(--sea);background:var(--sea-soft)}
+.jr li.done i::after{content:"✓";position:absolute;top:-2px;inset-inline-end:calc(50% - 22px);width:16px;height:16px;border-radius:50%;background:var(--good);color:#fff;font:800 10px/16px var(--display)}
+.jr li.on i{border-color:var(--sun);background:var(--sun);transform:scale(1.14);box-shadow:0 0 0 5px color-mix(in srgb,var(--sun) 28%,transparent)}
+.jr li.on button{color:var(--ink);font-weight:800}
+.jr li button:focus-visible i{outline:3px solid var(--sea);outline-offset:2px}
+/* the next step, always under the thumb */
+nav#nav{background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));gap:8px;box-shadow:0 -6px 24px rgba(14,30,51,.08)}
+nav#nav.nx button{max-width:none;flex-direction:row;font-size:16px;min-height:52px;border-radius:16px;gap:8px}
+nav#nav.nx .nnext{flex:1;background:linear-gradient(135deg,var(--night),var(--night2));color:#fff;font-weight:800}
+nav#nav.nx .nnext small{opacity:.75;font-weight:600;font-size:13px}
+nav#nav.nx .nback{flex:0 0 52px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:20px}
+nav#nav.nx .ndone{flex:1;background:linear-gradient(135deg,#FFB23F,#FF8A4C);color:#2B1A00;font-weight:800}
+/* the boarding pass */
+.pass{position:relative;background:linear-gradient(135deg,var(--night),var(--night2) 60%,#24578F);color:#fff;border-radius:22px;padding:18px 18px 14px;box-shadow:0 18px 40px rgba(15,42,77,.28);overflow:hidden}
+.pass::before,.pass::after{content:"";position:absolute;top:calc(50% + 6px);width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.pass::before{left:-11px}.pass::after{right:-11px}
+.pass .route{font:800 30px var(--display);letter-spacing:1px}
+.pass .route i{border-top:2px dashed rgba(255,255,255,.45);position:relative}
+.pass .route i::after{content:"✈";position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:18px;color:var(--sun)}
+.pass .meta{border-top:2px dashed rgba(255,255,255,.3);font-size:14.5px;font-weight:600;gap:8px 20px}
+.pass .meta b{color:rgba(255,255,255,.65);font-size:11.5px;font-weight:600;letter-spacing:.3px}
+.pass .meta span:first-child{font:900 22px var(--place);letter-spacing:0}
+/* step headings */
+#main>h2:first-of-type,#main>.sec>h2{font-size:26px}
+.steps,.nav4{display:none}
+/* the welcome */
+body.welcome{background:#0A1A31}
+body.welcome .jr{display:none}
+.wel{position:relative;min-height:100vh;margin-inline:-16px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 28px;gap:14px;color:#fff;overflow:hidden}
+.wel #wglobe{position:absolute;top:0;left:0;right:0;height:62vh;z-index:0;opacity:0;transition:opacity 1.6s}
+.wel #wglobe.on{opacity:1}
+.wel .wfade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,26,49,0) 0%,rgba(10,26,49,0) 40%,rgba(10,26,49,.7) 56%,#0A1A31 64%);pointer-events:none}
+.wel>*:not(#wglobe):not(.wfade){position:relative;z-index:2}
+.wel .brand{font:800 22px var(--display)}
+.wel .wsp{flex:1;min-height:34vh}
+.wel h2{font:900 clamp(36px,10vw,54px)/1.04 var(--display);letter-spacing:-.5px}
+.wel h2 em{font-style:normal;font-family:var(--place);color:var(--sun)}
+.wel .lead{font-size:17px;opacity:.88;max-width:34ch}
+.wel .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding:2px 18px}
+.wel .chips::-webkit-scrollbar{display:none}
+.wel .chips button{flex:none;min-height:44px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font:700 15px var(--display);padding:0 16px;backdrop-filter:blur(8px)}
+.wel .chips button b{font-family:var(--place);font-size:17px}
+.wel .chips button span{opacity:.7;font-weight:500;font-size:12.5px;margin-inline-start:6px}
+.wel .go{font:800 19px var(--display);min-height:58px;border-radius:18px;background:linear-gradient(135deg,#FFB23F,#FF8A4C);color:#2B1A00;border:0;box-shadow:0 12px 30px rgba(255,140,60,.35)}
+.wel .alt{border-color:rgba(255,255,255,.35)}
+.wel .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wel .feat div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px;font:700 13.5px var(--display)}
+.wel .feat small{display:block;font:500 12px var(--body);opacity:.7;margin-top:2px}
+.logo,.wel .brand{direction:ltr;justify-content:flex-end}
+body.welcome #beta,body.welcome #jr{display:none!important}
+details.news{padding:10px 14px;gap:6px}
+details.news summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-size:14.5px}
+details.news summary::-webkit-details-marker{display:none}
+details.news summary button{min-height:32px;width:32px;padding:0;border-radius:50%;font-size:14px}
+details.news ul{margin:4px 0 0;padding-inline-start:18px;font-size:14px;display:grid;gap:4px}
+@media (prefers-reduced-motion:reduce){.jr .fill,.jr li i,.wel #wglobe{transition:none}}
+</style>
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
   <div class="top"><h1 class="logo">Hania<span>Go</span></h1><span class="row" style="flex-wrap:nowrap"><button id="inst" hidden aria-label="התקנת האפליקציה">התקנה</button><button data-act="newtrip">טיול חדש</button></span></div>
   <p id="instHelp" class="demo" hidden>באייפון: פתחו את האתר ב-Safari, לחצו על כפתור השיתוף ובחרו "הוסף למסך הבית".</p>
   <p class="demo" id="beta" style="display:flex;gap:10px;align-items:center"><span style="flex:1">גרסת בטא: מחירי הטיסות אמיתיים. עלויות ביעד וזמני נסיעה הם הערכה, וכדאי לבדוק שעות ומחירים לפני שמזמינים.</span><button id="betax" aria-label="הבנתי, להסתיר" style="min-height:36px;padding:0 12px;border:0;border-radius:8px;background:rgba(0,0,0,.12);color:inherit;font:inherit;font-weight:700">הבנתי</button></p>
+  <div id="jr" class="jr" hidden></div>
   <div id="pass"></div>
   <main id="main" class="sec"></main>
 </div>
@@ -243,7 +337,7 @@ var HOME={tlv:['תל אביב',25,18],jlm:['ירושלים',45,28],haifa:['חי�
 var FT=[['06:10',1.25,0,0,'חברה סדירה'],['12:40',1.1,0,0,'חברה סדירה'],['19:30',1,0,0,'לואו קוסט'],['09:15',.7,1,190,'לואו קוסט'],['23:05',.6,1,320,'לואו קוסט']];
 var CURS=[['ILS','₪ שקל'],['EUR','€ יורו'],['USD','$ דולר'],['GBP','£ ליש״ט'],['HUF','פורינט'],['CZK','קורונה צ׳כית'],['PLN','זלוטי'],['RON','ליי רומני'],['BGN','לב בולגרי'],['GEL','לארי'],['TRY','לירה טורקית'],['AED','דירהם'],['THB','באט']];
 var CATS=['אוכל','קניות','אטרקציות','תחבורה','אחר'];
-var S={tab:'family',abroad:true,dest:'rome',fam:[{n:'',a:38},{n:'',a:36},{n:'',a:8},{n:'',a:4}],date:'2026-11-15',nights:4,car:false,budget:'',
+var S={tab:'family',abroad:true,dest:'rome',fam:[{n:'',a:38},{n:'',a:36},{n:'',a:8},{n:'',a:4}],date:(function(){var d=new Date(Date.now()+30*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(),nights:4,car:false,budget:'',
  sort:'cheap',direct:false,tod:'all',flight:2,ticketNo:'',ticketCode:'',home:'tlv',mode:'car',leave:'08:00',exp:[],err:'',sel:{},custom:{},fbRate:'good',crKind:'tip'};
 try{var sv=JSON.parse(localStorage.getItem('haniago')||'null');if(sv){for(var k in sv)S[k]=sv[k];S.started=true}}catch(e){}
 S.busy=false;S.fbMsg='';S.err2='';S.custom=S.custom||{};for(var ck in S.custom)DEST[ck]=S.custom[ck];
@@ -786,7 +880,7 @@ function vView(){var d=D(),ml=multi(),h='<div class="pass"><div style="font-fami
 var READY=[['rome','רומא עם ילדים קטנים','4 לילות, קצב רגוע, הרבה גנים וכיכרות',4,'calm'],['rome','רומא: הקלאסיקות','4 לילות, הקולוסיאום, הוותיקן והסמטאות',4,'full'],['athens','אתונה וים','3 לילות, עיר עתיקה ויום חוף',3,'mix'],['budapest','בודפשט לכל המשפחה','4 לילות, גן חיות, שיט על הדנובה ומרחצאות',4,'mix'],['eilat','אילת: ים ומדבר','3 לילות, המצפה התת ימי, תמנע וחופים',3,'mix'],['galil','הכנרת והגליל','3 לילות, נחלים, קיאקים ותצפיות',3,'mix'],['jlm','ירושלים בסוף שבוע ארוך','2 לילות, העיר העתיקה, מוזיאונים וגן החיות',2,'mix']];
 function readyCard(){return '<div class="card"><h3>מסלולים מוכנים להתחלה</h3><p class="note">נקודת פתיחה שנבנית מההמלצות ליעד. אחרי הבחירה אפשר לשנות כל יום.</p>'+READY.map(function(r,i){return '<div class="sp" style="align-items:center"><span><b>'+r[1]+'</b><br><span class="note">'+r[2]+'</span></span><button data-act="ready" data-i="'+i+'">בחירה</button></div>'}).join('')+'</div>'}
 function viewCard(){return '<div class="card"><h3>קישור לצפייה במסלול</h3><p class="note">מי שמקבל את הקישור רואה את המסלול ויכול לבנות ממנו טיול משלו, בלי לשנות את שלכם. הקישור כולל את היעד, התאריכים, הגילים והמסלול, בלי שמות.</p>'+(S.viewUrl?'<input readonly aria-label="קישור לצפייה במסלול" value="'+esc(S.viewUrl)+'" onfocus="this.select()"><div class="row"><button class="pri grow" data-act="viewcopy">העתקת הקישור</button><a class="btn grow" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('המסלול שלנו ב'+D().n+': '+S.viewUrl)+'">שליחה ב-WhatsApp</a></div>':'')+(S.viewMsg?'<p class="note" role="status">'+esc(S.viewMsg)+'</p>':'')+'<button data-act="viewmake">'+(S.viewBusy?'יוצר קישור…':S.viewUrl?'יצירת קישור מעודכן':'יצירת קישור לצפייה')+'</button></div>'}
-var VERSION='2.9',WHATSNEW=['חדש: סרטון של כל הטיול לשיתוף: נתב״ג, הטיסה, שדה התעופה ביעד, כל יום עם המסלול והתמונות של המקומות, טיסת החזור והביתה. כפתור 🎬 במסך הטיסה ובמסלול','המפה מדברת עברית: שמות של מדינות, ערים וימים בעברית','הטיסה שלכם על גלובוס תלת־ממדי. המטוס בדרך, יום ולילה על כדור הארץ, מה רואים מהחלון ובאיזה צד תהיה השקיעה','המסלול בתנועה: כל יום על המפה, הקו מתקדם מעצירה לעצירה עם תמונה של כל מקום (רישיון חופשי, עם קרדיט לצלם)','מצב טיול חי: בימי הטיול האפליקציה יודעת איפה אתם, מסמנת מה כבר ראיתם ומציעה להזיז את היום. בלי מעקב ברקע'];
+var VERSION='3.0',WHATSNEW=['עיצוב חדש לגמרי, בצבעי טיסת לילה','השלבים של הטיול תמיד למעלה: נוסעים ויעד, טיסה, יציאה מהבית, מסלול, תקציב ושיתוף. לוחצים על כל שלב','למטה תמיד כפתור לשלב הבא','כרטיס עלייה למטוס עם היעד שלכם','במסך הפתיחה: כדור הארץ, ויעדים שמתחילים מהם בלחיצה'];
 var SEENV='';try{SEENV=localStorage.getItem('haniago_ver')||''}catch(e){}
 /* ---- before the trip: what to close and when; after it: how it went ---- */
 function daysTo(){var a=new Date(tripStart()+'T00:00'),n=new Date();n.setHours(0,0,0,0);var x=Math.round((a-n)/864e5);return isNaN(x)?null:x}
@@ -821,7 +915,7 @@ var TCOPEN='';
 function tripTop(){var f=tripCard();if(!f)return '';if(S.tab==='family'||(S.tab==='plan'&&S.pday===-1)||TCOPEN===S.tab)return f;
  var t=(f.match(/<h3>([\s\S]*?)<\/h3>/)||[])[1]||'',n=(f.match(/data-go=|data-act="camguide"/g)||[]).length;
  return '<button class="tcmini" data-act="tcopen">'+t+'<span>'+(n?n+' דברים לסגור · ':'')+'פתיחה</span></button>'}
-function newsCard(){if(SEENV===VERSION)return '';return '<div class="card sel"><div class="sp"><h3>האפליקציה התעדכנה</h3><span class="tag">גרסה '+VERSION+'</span></div><ul style="margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px">'+WHATSNEW.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button data-act="newsok">הבנתי</button></div>'}
+function newsCard(){if(SEENV===VERSION||S.tab!=='family')return '';return '<details class="card news"><summary><span>✨ <b>מה חדש</b> · גרסה '+VERSION+'</span><button data-act="newsok" aria-label="הבנתי, להסתיר">✕</button></summary><ul>'+WHATSNEW.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>'}
 function verLine(){return (navigator.onLine===false?'<p class="note" role="status" style="text-align:center">אין חיבור לרשת. המסלול השמור זמין, ומחירים והטבות יתעדכנו כשהחיבור יחזור.</p>':'')+'<p class="note" style="text-align:center">HaniaGo · גרסה '+VERSION+' · <a href="/d">יעדים</a> · <button data-act="newsshow" style="min-height:44px;border:0;background:none;padding:0 4px;color:inherit;text-decoration:underline;font-weight:400">מה חדש</button></p>'}
 function ev(e){if(EVS[e])return;EVS[e]=1;try{fetch('/api/ev',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:e}),keepalive:true}).catch(function(){})}catch(x){}}
 /* a place handed over from another app (Android share sheet) or pasted as a Google Maps link */
@@ -971,20 +1065,52 @@ var TABS=[['family','משפחה',vFamily],['flight','טיסה',vFlight],['leave'
 var NAV=[['תכנון',['family','flight','leave'],'<path d="M3 12.5 21 5l-5.5 15-3.5-6.5L3 12.5Z"/>'],['מסלול',['plan'],'<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/>'],['תקציב',['money'],'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M15.5 15h2"/>'],['עוד',['share','community'],'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>']];
 function stepBar(tab){var st=[['family','נוסעים ויעד'],['flight',D().abroad?'טיסה':'הגעה'],['leave','יציאה מהבית']],ci=0;st.forEach(function(x,i){if(x[0]===tab)ci=i});
  return '<div class="steps" role="group" aria-label="שלבי התכנון">'+st.map(function(x,i){return '<button data-go="'+x[0]+'" class="'+(i===ci?'on':i<ci?'done':'')+'"'+(i===ci?' aria-current="step"':'')+'><i></i>'+(i+1)+'. '+x[1]+'</button>'}).join('')+'</div>'}
+var JR=[['family','🧳','נוסעים ויעד'],['flight','✈️','טיסה'],['leave','🏠','יציאה מהבית'],['plan','🗺️','המסלול'],['money','💰','תקציב'],['share','🔗','שיתוף']];
+function jrList(){var ab=D().abroad;return JR.map(function(x){return x[0]==='flight'&&!ab?['flight','🚗','הגעה']:x})}
+function jrIdx(tab){var l=jrList(),i=l.map(function(x){return x[0]}).indexOf(tab==='community'?'share':tab);return i<0?0:i}
+function journeyBar(tab){var l=jrList(),ci=jrIdx(tab);S.seen=S.seen||{};S.seen[l[ci][0]]=1;
+ return '<div class="jh"><b>'+l[ci][1]+' '+l[ci][2]+'</b><span>שלב '+(ci+1)+' מתוך '+l.length+'</span></div><ol aria-label="שלבי הטיול"><span class="fill" style="width:'+(ci/(l.length-1)*84)+'%"></span>'
+ +l.map(function(x,i){var st=i===ci?'on':S.seen[x[0]]?'done':'';return '<li class="'+st+'"><button data-go="'+x[0]+'"'+(i===ci?' aria-current="step"':'')+' aria-label="שלב '+(i+1)+': '+x[2]+'"><i aria-hidden="true">'+x[1]+'</i>'+x[2]+'</button></li>'}).join('')+'</ol>'}
+function nextBar(tab){var l=jrList(),ci=jrIdx(tab),nx=l[ci+1],pv=l[ci-1];
+ return (pv?'<button class="nback" data-go="'+pv[0]+'" aria-label="חזרה ל'+pv[2]+'">→</button>':'')+(nx?'<button class="nnext" data-go="'+nx[0]+'"><small>הבא</small> '+nx[1]+' '+nx[2]+' ←</button>':'<button class="ndone" data-go="community">🎉 הטיול מוכן · טיפים מהקהילה</button>')}
 function moreBar(tab){return '<div class="seg">'+[['share','שיתוף'],['community','קהילה וטיפים']].map(function(x){return '<button data-go="'+x[0]+'" class="'+(x[0]===tab?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'}
-function vWelcome(){var ck='<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg>';
- return '<div class="wel"><div class="brand"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M9 20.5 30 11l-6.5 19-4.2-7.6L9 20.5Z" fill="#0B7A8C"/><circle cx="29.5" cy="28.5" r="3.5" fill="#F2B01E"/></svg>HaniaGo</div>'
- +'<h2>הטיול שלכם, מתוכנן מהבית ועד המלון</h2><p class="lead">למשפחות, לזוגות ולמטיילים לבד. מזינים גילים, יעד ותאריכים, ומקבלים טיסות אמיתיות, מסלול לכל יום וניווט מוכן.</p>'
- +'<div class="tk"><div class="route"><span>TLV</span><i></i><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#0B7A8C"><path d="M2 12.5 22 4l-6 17-4-7-10-1.5Z"/></svg><i></i><span>GO</span></div><div class="g"><span><small>טיסה</small>מחיר אמיתי</span><span><small>מסלול</small>יום אחרי יום</span><span><small>ניווט</small>בלחיצה אחת</span></div></div>'
- +'<ul><li>'+ck+'מותאם לגיל של כל נוסע, עם ילדים או בלי</li><li>'+ck+'בחו״ל ובארץ, עם רכב או בלי</li><li>'+ck+'בחינם, בלי הרשמה</li></ul>'
- +'<div class="cta">'+(S.wJoin?'<label for="wj">הדביקו את הקישור שקיבלתם<input id="wj" data-live="wJoinTxt" value="'+esc(S.wJoinTxt||'')+'"></label>'+(S.wMsg?'<p role="alert">'+esc(S.wMsg)+'</p>':'')+'<button class="go" data-act="wjoin">הצטרפות לטיול</button><button class="alt" data-act="start">תכנון טיול חדש</button>'
-  :'<button class="go" data-act="start">מתחילים לתכנן</button><button class="alt" data-act="wjopen">יש לי קישור לטיול משותף</button>')+'</div></div>'}
-function render(keep){if(VIEW){document.body.classList.remove('welcome');document.body.classList.add('viewing');document.getElementById('pass').innerHTML='';document.getElementById('main').innerHTML=vView();document.getElementById('nav').innerHTML='';if(!keep)window.scrollTo(0,0);return}
+function vWelcome(){var ab=Object.keys(DEST).filter(function(k){return DEST[k].abroad&&DEST[k].hotel}).slice(0,10),il=Object.keys(DEST).filter(function(k){return !DEST[k].abroad}).slice(0,4);
+ var chip=function(k){var d=DEST[k];return '<button data-act="wdest" data-k="'+k+'"><b>'+esc(d.n)+'</b>'+(d.abroad&&d.dur?'<span>'+Math.floor(d.dur/60)+':'+String(d.dur%60).padStart(2,'0')+' שע׳</span>':'')+'</button>'};
+ return '<div class="wel"><div id="wglobe" aria-hidden="true"></div><div class="wfade"></div><div class="brand">Hania<span style="color:#FFB23F">Go</span></div><div class="wsp"></div>'
+ +'<h2>הטיול שלכם,<br>מהדלת <em>ועד הדלת</em></h2><p class="lead">גילים, יעד ותאריכים, ומקבלים טיסות במחיר אמיתי, איך יוצאים מהבית, מסלול לכל יום על המפה, ותקציב. למשפחות, לזוגות ולמטיילים לבד.</p>'
+ +'<div class="chips" role="group" aria-label="לאן טסים?">'+ab.map(chip).join('')+il.map(chip).join('')+'</div>'
+ +'<div class="feat"><div>✈️ טיסות<small>מחיר אמיתי</small></div><div>🗺️ מסלול<small>יום אחרי יום</small></div><div>👨‍👩‍👧 לכל גיל<small>בחינם, בלי הרשמה</small></div></div>'
+ +'<div class="cta">'+(S.wJoin?'<label for="wj" style="color:#fff">הדביקו את הקישור שקיבלתם<input id="wj" data-live="wJoinTxt" value="'+esc(S.wJoinTxt||'')+'"></label>'+(S.wMsg?'<p role="alert">'+esc(S.wMsg)+'</p>':'')+'<button class="go" data-act="wjoin">הצטרפות לטיול</button><button class="alt" data-act="start">תכנון טיול חדש</button>'
+  :'<button class="go" data-act="start">מתחילים לתכנן ←</button><button class="alt" data-act="wjopen">יש לי קישור לטיול משותף</button>')+'</div></div>'}
+// the welcome's globe: the world at night, and the lines from home to where people fly
+var WG=null;
+function welGlobe(){var el=document.getElementById('wglobe');if(!el||WG&&WG.el===el)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches&&innerWidth<0)return;
+ import('/vendor/maplibre/maplibre-gl.mjs').then(function(m){var ml=m.default||m;if(!document.body.contains(el))return;
+  try{if(ml.getRTLTextPluginStatus&&ml.getRTLTextPluginStatus()==='unavailable'){var rp=ml.setRTLTextPlugin('/vendor/maplibre/mapbox-gl-rtl-text.js',false);if(rp&&rp.catch)rp.catch(function(){})}}catch(e){}
+  var TLV=[34.886,32.011],ks=Object.keys(DEST).filter(function(k){return DEST[k].abroad&&DEST[k].hotel}),arcs=[],pts=[];
+  ks.forEach(function(k,i){var d=DEST[k],b=[d.hotel.lo,d.hotel.la],c=[];for(var t=0;t<=48;t++){var f=t/48;c.push([TLV[0]+(b[0]-TLV[0])*f,TLV[1]+(b[1]-TLV[1])*f+Math.sin(Math.PI*f)*Math.min(8,Math.hypot(b[0]-TLV[0],b[1]-TLV[1])*.18)])}
+   arcs.push({type:'Feature',geometry:{type:'LineString',coordinates:c},properties:{i:i}});pts.push({type:'Feature',geometry:{type:'Point',coordinates:b},properties:{n:d.n}})});
+  var map=new ml.Map({container:el,interactive:false,attributionControl:false,center:[24,30],zoom:innerWidth<600?1.55:2.1,pitch:0,
+   style:{version:8,projection:{type:'globe'},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'},arcs:{type:'geojson',data:{type:'FeatureCollection',features:arcs},lineMetrics:true},pts:{type:'geojson',data:{type:'FeatureCollection',features:pts}},home:{type:'geojson',data:{type:'Point',coordinates:TLV}}},
+    sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,.6],'sky-color':'#0A1A31','horizon-color':'#2B5BA0','fog-color':'#0A1A31'},
+    layers:[{id:'bg',type:'background',paint:{'background-color':'#0A1A31'}},{id:'land',type:'fill',source:'om','source-layer':'landcover',paint:{'fill-color':'#1A355A','fill-opacity':.35}},
+     {id:'water',type:'fill',source:'om','source-layer':'water',paint:{'fill-color':'#071427'}},{id:'bnd',type:'line',source:'om','source-layer':'boundary',filter:['==',['get','admin_level'],2],paint:{'line-color':'rgba(150,190,255,.28)','line-width':.7}},
+     {id:'arcg',type:'line',source:'arcs',paint:{'line-color':'#FFB23F','line-width':6,'line-opacity':.18,'line-blur':4}},
+     {id:'arc',type:'line',source:'arcs',layout:{'line-cap':'round'},paint:{'line-width':2,'line-gradient':['interpolate',['linear'],['line-progress'],0,'rgba(255,178,63,0)',.6,'rgba(255,178,63,.9)',1,'#FFE2A8']}},
+     {id:'pt',type:'circle',source:'pts',paint:{'circle-radius':3.5,'circle-color':'#FFE2A8','circle-stroke-color':'#FFB23F','circle-stroke-width':2}},
+     {id:'home',type:'circle',source:'home',paint:{'circle-radius':6,'circle-color':'#FFB23F','circle-stroke-color':'#fff','circle-stroke-width':2}},
+     {id:'lbl',type:'symbol',source:'pts',layout:{'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true},paint:{'text-color':'#F4E9D2','text-halo-color':'#0A1A31','text-halo-width':1.4}}]}});
+  WG={el:el,map:map};
+  map.on('load',function(){el.classList.add('on');var lon=24,t0=performance.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   (function spin(t){if(!document.body.contains(el)){map.remove();WG=null;return}if(!still){lon=24+((t-t0)/1000)*2.2;map.jumpTo({center:[((lon+180)%360)-180,30]})}requestAnimationFrame(spin)})(t0)})
+ }).catch(function(){})}
+
+function render(keep){if(VIEW){document.body.classList.remove('welcome');document.body.classList.add('viewing');document.getElementById('jr').hidden=true;document.getElementById('pass').innerHTML='';document.getElementById('main').innerHTML=vView();document.getElementById('nav').innerHTML='';if(!keep)window.scrollTo(0,0);return}
  document.body.classList.remove('viewing');D();var wel=!S.started;document.body.classList.toggle('welcome',wel);ev(wel?'welcome':'tab_'+S.tab);
- if(wel){document.getElementById('pass').innerHTML='';document.getElementById('main').innerHTML=vWelcome();document.getElementById('nav').innerHTML='';if(!keep)window.scrollTo(0,0);return}
+ if(wel){document.getElementById('jr').hidden=true;document.getElementById('pass').innerHTML='';document.getElementById('main').innerHTML=vWelcome();document.getElementById('nav').innerHTML='';setTimeout(welGlobe,60);if(!keep)window.scrollTo(0,0);return}
  loadTips();loadOffers();var t=TABS.filter(function(x){return x[0]===S.tab})[0]||TABS[0],gi=0;NAV.forEach(function(g,i){if(g[1].indexOf(t[0])>=0)gi=i});if(gi===0)S.lastP=t[0];
- document.getElementById('pass').innerHTML=gi===0?vPass():'';document.getElementById('main').innerHTML=newsCard()+tripTop()+(gi===0?stepBar(t[0]):gi===3?moreBar(t[0]):'')+t[2]()+verLine()+calHtml()+sheetHtml()+(S.busy&&S.tab==='family'?'<div class="buildbar" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><div>'+(S.building?'<b>בונים את '+esc(S.building)+'</b><span id="bstage">'+bStage()[1]+'</span><div class="bbar" role="progressbar" aria-label="התקדמות בניית היעד"><i id="bbar" style="width:'+bStage()[0]+'%"></i></div>':'<b>מחפשים את היעד</b><span>רגע אחד…</span>')+'</div></div>':'');
- var nv=document.getElementById('nav');nv.className='nav4';nv.innerHTML=NAV.map(function(g,i){var to=i===0?(S.lastP||'family'):g[1][0];return '<button data-go="'+to+'" class="'+(i===gi?'on':'')+'"'+(i===gi?' aria-current="page"':'')+'><svg aria-hidden="true" viewBox="0 0 24 24">'+g[2]+'</svg>'+g[0]+'</button>'}).join('');
+ var jre=document.getElementById('jr');jre.hidden=false;jre.innerHTML=journeyBar(t[0]);document.getElementById('pass').innerHTML=gi===0?vPass():'';document.getElementById('main').innerHTML=newsCard()+tripTop()+(gi===3?moreBar(t[0]):'')+t[2]()+verLine()+calHtml()+sheetHtml()+(S.busy&&S.tab==='family'?'<div class="buildbar" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><div>'+(S.building?'<b>בונים את '+esc(S.building)+'</b><span id="bstage">'+bStage()[1]+'</span><div class="bbar" role="progressbar" aria-label="התקדמות בניית היעד"><i id="bbar" style="width:'+bStage()[0]+'%"></i></div>':'<b>מחפשים את היעד</b><span>רגע אחד…</span>')+'</div></div>':'');
+ var nv=document.getElementById('nav');nv.className='nx';nv.innerHTML=nextBar(t[0]);
  stayAfter();save();pushSync();if(!keep)window.scrollTo(0,0)}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
  if(d.act==='journey'){ev('journey_'+(d.to==='flight'?'flight':'day'));openJourney(d.to);return}
@@ -1056,6 +1182,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[data-par
   var td=new Date(Date.now()+30*864e5);['sel','cust','pdone','myHotel','mhOpts','planRes','pack','pnote'].forEach(function(k){S[k]=k==='sel'?{}:null});
   S.custDest='';S.planTxt='';S.planMsg='';S.pday=-1;S.fDep='';S.fPrice='';S.ticketNo='';S.ticketCode='';S.flight=0;S.wazeMin='';S.exp=[];S.budget='';S.newDest='';S.err2='';S.direct=false;S.nights=4;
   S.legs=null;S.legI=0;S.date=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);S.abroad=true;S.dest='rome';S.destPicked=false;S.tab='family';try{history.replaceState(null,'','#family')}catch(x){}render()}}
+ else if(act==='wdest'){var wk=b.dataset.k;if(DEST[wk]){S.dest=wk;S.abroad=!!DEST[wk].abroad}ev('start_'+wk);S.started=true;S.wJoin=false;S.tab='family';render()}
  else if(act==='start'){ev('start');S.started=true;S.wJoin=false;S.tab='family';render()}
  else if(act==='wjopen'){S.wJoin=true;S.wMsg='';render(1)}
  else if(act==='acclink'){accChange(true)}
