@@ -16,12 +16,12 @@
       '.st-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}',
       '.st-pin{cursor:pointer;padding-bottom:4px}','.st-pin i{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--sea);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}',
       '.st-pin b{transform:rotate(45deg);color:#fff;font:700 13px/1 system-ui,sans-serif}',
-      '.st-pin.on i{background:var(--sun)}.st-pin.on b{color:#12303A}',
+      '.st-pin.on i{background:var(--sun)}.st-pin.on b{color:#0E1E33}',
       '.st-drop i{animation:stDrop .5s cubic-bezier(.3,1.5,.6,1) both}',
       '@keyframes stDrop{from{opacity:0;translate:0 -26px}to{opacity:1;translate:0 0}}',
       '.st-dot{min-width:26px;height:26px;padding:0 3px;border-radius:13px;background:#fff;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 4px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1}',
       '.st-dot.far{opacity:.55;transform:scale(.8)}',
-      '.st-min{background:#12303A;color:#fff;border-radius:9px;padding:2px 7px;font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}',
+      '.st-min{background:#0E1E33;color:#fff;border-radius:9px;padding:2px 7px;font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}',
       '.st-best{width:18px;height:18px;border-radius:50%;background:var(--sun);border:3px solid #fff;box-shadow:0 0 0 0 rgba(242,176,30,.7);animation:stPulse 2s infinite}',
       '@keyframes stPulse{70%{box-shadow:0 0 0 16px rgba(242,176,30,0)}100%{box-shadow:0 0 0 0 rgba(242,176,30,0)}}',
       '@media (prefers-reduced-motion: reduce){.st-drop i,.st-best{animation:none}}'
@@ -65,8 +65,8 @@
           try { map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:he'], f]); } catch (e) {}
         });
         map.addSource('st-area', { type: 'geojson', data: circle(best, best.r) });
-        map.addLayer({ id: 'st-area-f', type: 'fill', source: 'st-area', paint: { 'fill-color': '#0B7A8C', 'fill-opacity': 0.14 } });
-        map.addLayer({ id: 'st-area-l', type: 'line', source: 'st-area', paint: { 'line-color': '#0B7A8C', 'line-width': 2, 'line-dasharray': [2, 1.5] } });
+        map.addLayer({ id: 'st-area-f', type: 'fill', source: 'st-area', paint: { 'fill-color': '#1B4F8F', 'fill-opacity': 0.14 } });
+        map.addLayer({ id: 'st-area-l', type: 'line', source: 'st-area', paint: { 'line-color': '#1B4F8F', 'line-width': 2, 'line-dasharray': [2, 1.5] } });
         var lines = [], bounds = new ml.LngLatBounds([best.lo, best.la], [best.lo, best.la]);
         var c0 = circle(best, best.r).geometry.coordinates[0]; c0.forEach(function (p) { bounds.extend(p); });
         var mk = function (node, ll, anchor) { return new ml.Marker({ element: node, anchor: anchor || 'center' }).setLngLat(ll).addTo(map); };
@@ -82,7 +82,7 @@
           }
         });
         map.addSource('st-walk', { type: 'geojson', data: { type: 'FeatureCollection', features: lines } });
-        map.addLayer({ id: 'st-walk', type: 'line', source: 'st-walk', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#12303A', 'line-width': 2.5, 'line-dasharray': [0.5, 1.6], 'line-opacity': 0.8 } });
+        map.addLayer({ id: 'st-walk', type: 'line', source: 'st-walk', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#0E1E33', 'line-width': 2.5, 'line-dasharray': [0.5, 1.6], 'line-opacity': 0.8 } });
         mk(el('st-best', '', 'האזור הכי נוח'), [best.lo, best.la]);
         var pins = [];
         (res.hotels || []).forEach(function (h, i) {
