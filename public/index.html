@@ -258,9 +258,9 @@ nav#nav.nx .ndone{flex:1;background:linear-gradient(135deg,#FFB23F,#FF8A4C);colo
 body.welcome{background:#0A1A31}
 body.welcome .jr{display:none}
 .wel{position:relative;min-height:100vh;margin-inline:-16px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 28px;gap:14px;color:#fff;overflow:hidden}
-.wel #wglobe{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity 1.6s}
+.wel #wglobe{position:absolute;top:0;left:0;right:0;height:62vh;z-index:0;opacity:0;transition:opacity 1.6s}
 .wel #wglobe.on{opacity:1}
-.wel .wfade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,26,49,.15) 0%,rgba(10,26,49,0) 30%,rgba(10,26,49,.55) 55%,#0A1A31 78%);pointer-events:none}
+.wel .wfade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,26,49,0) 0%,rgba(10,26,49,0) 40%,rgba(10,26,49,.7) 56%,#0A1A31 64%);pointer-events:none}
 .wel>*:not(#wglobe):not(.wfade){position:relative;z-index:2}
 .wel .brand{font:800 22px var(--display)}
 .wel .wsp{flex:1;min-height:34vh}
@@ -1090,7 +1090,7 @@ function welGlobe(){var el=document.getElementById('wglobe');if(!el||WG&&WG.el==
   var TLV=[34.886,32.011],ks=Object.keys(DEST).filter(function(k){return DEST[k].abroad&&DEST[k].hotel}),arcs=[],pts=[];
   ks.forEach(function(k,i){var d=DEST[k],b=[d.hotel.lo,d.hotel.la],c=[];for(var t=0;t<=48;t++){var f=t/48;c.push([TLV[0]+(b[0]-TLV[0])*f,TLV[1]+(b[1]-TLV[1])*f+Math.sin(Math.PI*f)*Math.min(8,Math.hypot(b[0]-TLV[0],b[1]-TLV[1])*.18)])}
    arcs.push({type:'Feature',geometry:{type:'LineString',coordinates:c},properties:{i:i}});pts.push({type:'Feature',geometry:{type:'Point',coordinates:b},properties:{n:d.n}})});
-  var map=new ml.Map({container:el,interactive:false,attributionControl:false,center:[24,36],zoom:innerWidth<600?1.35:1.9,pitch:0,
+  var map=new ml.Map({container:el,interactive:false,attributionControl:false,center:[24,30],zoom:innerWidth<600?1.55:2.1,pitch:0,
    style:{version:8,projection:{type:'globe'},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'},arcs:{type:'geojson',data:{type:'FeatureCollection',features:arcs},lineMetrics:true},pts:{type:'geojson',data:{type:'FeatureCollection',features:pts}},home:{type:'geojson',data:{type:'Point',coordinates:TLV}}},
     sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,.6],'sky-color':'#0A1A31','horizon-color':'#2B5BA0','fog-color':'#0A1A31'},
     layers:[{id:'bg',type:'background',paint:{'background-color':'#0A1A31'}},{id:'land',type:'fill',source:'om','source-layer':'landcover',paint:{'fill-color':'#1A355A','fill-opacity':.35}},
