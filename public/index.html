@@ -1091,14 +1091,14 @@ function welGlobe(){var el=document.getElementById('wglobe');if(!el||WG&&WG.el==
   ks.forEach(function(k,i){var d=DEST[k],b=[d.hotel.lo,d.hotel.la],c=[];for(var t=0;t<=48;t++){var f=t/48;c.push([TLV[0]+(b[0]-TLV[0])*f,TLV[1]+(b[1]-TLV[1])*f+Math.sin(Math.PI*f)*Math.min(8,Math.hypot(b[0]-TLV[0],b[1]-TLV[1])*.18)])}
    arcs.push({type:'Feature',geometry:{type:'LineString',coordinates:c},properties:{i:i}});pts.push({type:'Feature',geometry:{type:'Point',coordinates:b},properties:{n:d.n}})});
   var map=new ml.Map({container:el,interactive:false,attributionControl:false,center:[24,36],zoom:innerWidth<600?1.35:1.9,pitch:0,
-   style:{version:8,projection:{type:'globe'},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'},arcs:{type:'geojson',data:{type:'FeatureCollection',features:arcs},lineMetrics:true},pts:{type:'geojson',data:{type:'FeatureCollection',features:pts}}},
+   style:{version:8,projection:{type:'globe'},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'},arcs:{type:'geojson',data:{type:'FeatureCollection',features:arcs},lineMetrics:true},pts:{type:'geojson',data:{type:'FeatureCollection',features:pts}},home:{type:'geojson',data:{type:'Point',coordinates:TLV}}},
     sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,.6],'sky-color':'#0A1A31','horizon-color':'#2B5BA0','fog-color':'#0A1A31'},
     layers:[{id:'bg',type:'background',paint:{'background-color':'#0A1A31'}},{id:'land',type:'fill',source:'om','source-layer':'landcover',paint:{'fill-color':'#1A355A','fill-opacity':.35}},
      {id:'water',type:'fill',source:'om','source-layer':'water',paint:{'fill-color':'#071427'}},{id:'bnd',type:'line',source:'om','source-layer':'boundary',filter:['==',['get','admin_level'],2],paint:{'line-color':'rgba(150,190,255,.28)','line-width':.7}},
      {id:'arcg',type:'line',source:'arcs',paint:{'line-color':'#FFB23F','line-width':6,'line-opacity':.18,'line-blur':4}},
      {id:'arc',type:'line',source:'arcs',layout:{'line-cap':'round'},paint:{'line-width':2,'line-gradient':['interpolate',['linear'],['line-progress'],0,'rgba(255,178,63,0)',.6,'rgba(255,178,63,.9)',1,'#FFE2A8']}},
      {id:'pt',type:'circle',source:'pts',paint:{'circle-radius':3.5,'circle-color':'#FFE2A8','circle-stroke-color':'#FFB23F','circle-stroke-width':2}},
-     {id:'home',type:'circle',source:{type:'geojson',data:{type:'Point',coordinates:TLV}},paint:{'circle-radius':6,'circle-color':'#FFB23F','circle-stroke-color':'#fff','circle-stroke-width':2}},
+     {id:'home',type:'circle',source:'home',paint:{'circle-radius':6,'circle-color':'#FFB23F','circle-stroke-color':'#fff','circle-stroke-width':2}},
      {id:'lbl',type:'symbol',source:'pts',layout:{'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true},paint:{'text-color':'#F4E9D2','text-halo-color':'#0A1A31','text-halo-width':1.4}}]}});
   WG={el:el,map:map};
   map.on('load',function(){el.classList.add('on');var lon=24,t0=performance.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
