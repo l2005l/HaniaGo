@@ -277,6 +277,13 @@ body.welcome .jr{display:none}
 .wel .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .wel .feat div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px;font:700 13.5px var(--display)}
 .wel .feat small{display:block;font:500 12px var(--body);opacity:.7;margin-top:2px}
+.logo,.wel .brand{direction:ltr;justify-content:flex-end}
+body.welcome #beta,body.welcome #jr{display:none!important}
+details.news{padding:10px 14px;gap:6px}
+details.news summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-size:14.5px}
+details.news summary::-webkit-details-marker{display:none}
+details.news summary button{min-height:32px;width:32px;padding:0;border-radius:50%;font-size:14px}
+details.news ul{margin:4px 0 0;padding-inline-start:18px;font-size:14px;display:grid;gap:4px}
 @media (prefers-reduced-motion:reduce){.jr .fill,.jr li i,.wel #wglobe{transition:none}}
 </style>
 </head>
@@ -873,7 +880,7 @@ function vView(){var d=D(),ml=multi(),h='<div class="pass"><div style="font-fami
 var READY=[['rome','רומא עם ילדים קטנים','4 לילות, קצב רגוע, הרבה גנים וכיכרות',4,'calm'],['rome','רומא: הקלאסיקות','4 לילות, הקולוסיאום, הוותיקן והסמטאות',4,'full'],['athens','אתונה וים','3 לילות, עיר עתיקה ויום חוף',3,'mix'],['budapest','בודפשט לכל המשפחה','4 לילות, גן חיות, שיט על הדנובה ומרחצאות',4,'mix'],['eilat','אילת: ים ומדבר','3 לילות, המצפה התת ימי, תמנע וחופים',3,'mix'],['galil','הכנרת והגליל','3 לילות, נחלים, קיאקים ותצפיות',3,'mix'],['jlm','ירושלים בסוף שבוע ארוך','2 לילות, העיר העתיקה, מוזיאונים וגן החיות',2,'mix']];
 function readyCard(){return '<div class="card"><h3>מסלולים מוכנים להתחלה</h3><p class="note">נקודת פתיחה שנבנית מההמלצות ליעד. אחרי הבחירה אפשר לשנות כל יום.</p>'+READY.map(function(r,i){return '<div class="sp" style="align-items:center"><span><b>'+r[1]+'</b><br><span class="note">'+r[2]+'</span></span><button data-act="ready" data-i="'+i+'">בחירה</button></div>'}).join('')+'</div>'}
 function viewCard(){return '<div class="card"><h3>קישור לצפייה במסלול</h3><p class="note">מי שמקבל את הקישור רואה את המסלול ויכול לבנות ממנו טיול משלו, בלי לשנות את שלכם. הקישור כולל את היעד, התאריכים, הגילים והמסלול, בלי שמות.</p>'+(S.viewUrl?'<input readonly aria-label="קישור לצפייה במסלול" value="'+esc(S.viewUrl)+'" onfocus="this.select()"><div class="row"><button class="pri grow" data-act="viewcopy">העתקת הקישור</button><a class="btn grow" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('המסלול שלנו ב'+D().n+': '+S.viewUrl)+'">שליחה ב-WhatsApp</a></div>':'')+(S.viewMsg?'<p class="note" role="status">'+esc(S.viewMsg)+'</p>':'')+'<button data-act="viewmake">'+(S.viewBusy?'יוצר קישור…':S.viewUrl?'יצירת קישור מעודכן':'יצירת קישור לצפייה')+'</button></div>'}
-var VERSION='2.9',WHATSNEW=['חדש: סרטון של כל הטיול לשיתוף: נתב״ג, הטיסה, שדה התעופה ביעד, כל יום עם המסלול והתמונות של המקומות, טיסת החזור והביתה. כפתור 🎬 במסך הטיסה ובמסלול','המפה מדברת עברית: שמות של מדינות, ערים וימים בעברית','הטיסה שלכם על גלובוס תלת־ממדי. המטוס בדרך, יום ולילה על כדור הארץ, מה רואים מהחלון ובאיזה צד תהיה השקיעה','המסלול בתנועה: כל יום על המפה, הקו מתקדם מעצירה לעצירה עם תמונה של כל מקום (רישיון חופשי, עם קרדיט לצלם)','מצב טיול חי: בימי הטיול האפליקציה יודעת איפה אתם, מסמנת מה כבר ראיתם ומציעה להזיז את היום. בלי מעקב ברקע'];
+var VERSION='3.0',WHATSNEW=['עיצוב חדש לגמרי, בצבעי טיסת לילה','השלבים של הטיול תמיד למעלה: נוסעים ויעד, טיסה, יציאה מהבית, מסלול, תקציב ושיתוף. לוחצים על כל שלב','למטה תמיד כפתור לשלב הבא','כרטיס עלייה למטוס עם היעד שלכם','במסך הפתיחה: כדור הארץ, ויעדים שמתחילים מהם בלחיצה'];
 var SEENV='';try{SEENV=localStorage.getItem('haniago_ver')||''}catch(e){}
 /* ---- before the trip: what to close and when; after it: how it went ---- */
 function daysTo(){var a=new Date(tripStart()+'T00:00'),n=new Date();n.setHours(0,0,0,0);var x=Math.round((a-n)/864e5);return isNaN(x)?null:x}
@@ -908,7 +915,7 @@ var TCOPEN='';
 function tripTop(){var f=tripCard();if(!f)return '';if(S.tab==='family'||(S.tab==='plan'&&S.pday===-1)||TCOPEN===S.tab)return f;
  var t=(f.match(/<h3>([\s\S]*?)<\/h3>/)||[])[1]||'',n=(f.match(/data-go=|data-act="camguide"/g)||[]).length;
  return '<button class="tcmini" data-act="tcopen">'+t+'<span>'+(n?n+' דברים לסגור · ':'')+'פתיחה</span></button>'}
-function newsCard(){if(SEENV===VERSION)return '';return '<div class="card sel"><div class="sp"><h3>האפליקציה התעדכנה</h3><span class="tag">גרסה '+VERSION+'</span></div><ul style="margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px">'+WHATSNEW.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button data-act="newsok">הבנתי</button></div>'}
+function newsCard(){if(SEENV===VERSION||S.tab!=='family')return '';return '<details class="card news"><summary><span>✨ <b>מה חדש</b> · גרסה '+VERSION+'</span><button data-act="newsok" aria-label="הבנתי, להסתיר">✕</button></summary><ul>'+WHATSNEW.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>'}
 function verLine(){return (navigator.onLine===false?'<p class="note" role="status" style="text-align:center">אין חיבור לרשת. המסלול השמור זמין, ומחירים והטבות יתעדכנו כשהחיבור יחזור.</p>':'')+'<p class="note" style="text-align:center">HaniaGo · גרסה '+VERSION+' · <a href="/d">יעדים</a> · <button data-act="newsshow" style="min-height:44px;border:0;background:none;padding:0 4px;color:inherit;text-decoration:underline;font-weight:400">מה חדש</button></p>'}
 function ev(e){if(EVS[e])return;EVS[e]=1;try{fetch('/api/ev',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:e}),keepalive:true}).catch(function(){})}catch(x){}}
 /* a place handed over from another app (Android share sheet) or pasted as a Google Maps link */
@@ -1079,7 +1086,7 @@ function vWelcome(){var ab=Object.keys(DEST).filter(function(k){return DEST[k].a
 var WG=null;
 function welGlobe(){var el=document.getElementById('wglobe');if(!el||WG&&WG.el===el)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches&&innerWidth<0)return;
  import('/vendor/maplibre/maplibre-gl.mjs').then(function(m){var ml=m.default||m;if(!document.body.contains(el))return;
-  try{ml.setRTLTextPlugin('/vendor/maplibre/mapbox-gl-rtl-text.js',false)}catch(e){}
+  try{if(ml.getRTLTextPluginStatus&&ml.getRTLTextPluginStatus()==='unavailable'){var rp=ml.setRTLTextPlugin('/vendor/maplibre/mapbox-gl-rtl-text.js',false);if(rp&&rp.catch)rp.catch(function(){})}}catch(e){}
   var TLV=[34.886,32.011],ks=Object.keys(DEST).filter(function(k){return DEST[k].abroad&&DEST[k].hotel}),arcs=[],pts=[];
   ks.forEach(function(k,i){var d=DEST[k],b=[d.hotel.lo,d.hotel.la],c=[];for(var t=0;t<=48;t++){var f=t/48;c.push([TLV[0]+(b[0]-TLV[0])*f,TLV[1]+(b[1]-TLV[1])*f+Math.sin(Math.PI*f)*Math.min(8,Math.hypot(b[0]-TLV[0],b[1]-TLV[1])*.18)])}
    arcs.push({type:'Feature',geometry:{type:'LineString',coordinates:c},properties:{i:i}});pts.push({type:'Feature',geometry:{type:'Point',coordinates:b},properties:{n:d.n}})});
