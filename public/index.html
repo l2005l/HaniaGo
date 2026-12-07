@@ -284,10 +284,10 @@ details.news summary{list-style:none;display:flex;justify-content:space-between;
 details.news summary::-webkit-details-marker{display:none}
 details.news summary button{min-height:32px;width:32px;padding:0;border-radius:50%;font-size:14px}
 details.news ul{margin:4px 0 0;padding-inline-start:18px;font-size:14px;display:grid;gap:4px}
-details.fold>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding-inline-end:34px;position:relative}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px;padding-inline-end:34px;position:relative}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary b{font:700 18px/1.3 var(--display)}
-details.fold>summary::after{content:"";position:absolute;inset-inline-end:4px;top:50%;width:10px;height:10px;border-inline-end:2.5px solid var(--sea);border-bottom:2.5px solid var(--sea);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+details.fold>summary::after{content:"";position:absolute;inset-inline-end:6px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--sea);border-bottom:2.5px solid var(--sea);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
 details.fold[open]>summary::after{transform:translateY(-30%) rotate(225deg)}
 details.fold[open]>summary{margin-bottom:10px}
 details.fold>summary:focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:8px}
@@ -1143,7 +1143,7 @@ var RATE={};
 function loadRate(c){if(!c||c==='ILS'||RATE[c]!==undefined)return;RATE[c]=null;fetch('https://api.frankfurter.app/latest?from=ILS&to='+c).then(function(r){return r.json()}).then(function(j){if(j&&j.rates&&j.rates[c]){RATE[c]=j.rates[c];render(1)}}).catch(function(){})}
 function wordsCard(){var d=D(),l=langOf(d),cc=ccOf(d),cur=CCUR[cc];if(!d.abroad||(!l&&!cur))return '';loadRate(cur);var L=LANGS[l],r=RATE[cur],ex=r?[50,100,200].map(function(s){var v=s*r;return '<span>'+s+' ₪ ≈ <b>'+(v>=100?Math.round(v).toLocaleString('he-IL'):v.toFixed(1))+'</b> '+esc(cur)+'</span>'}).join(''):'';
  var dw=L?L[2][Math.floor(Date.now()/864e5)%L[2].length]:null;
- return '<details class="card words fold" data-k="words"'+(S.op&&S.op.words?' open':'')+'><summary><b>💬 מילים ראשונות'+(L?' ב'+L[0]:': המטבע')+'</b>'+(dw?'<span class="note">מילת היום: <span lang="'+L[1]+'" dir="ltr">'+esc(dw[0])+'</span> · '+esc(dw[2])+'</span>':'')+'</summary>'+(L?'<p class="note">לוחצים ושומעים.</p>':'')+(L?'<div class="wl">'+L[2].map(function(p,i){return '<button data-act="say" data-i="'+i+'"><span class="w" lang="'+L[1]+'">'+esc(p[0])+'</span><span class="h">'+esc(p[1])+'</span><small>'+esc(p[2])+'</small></button>'}).join('')+'</div>':'')
+ return '<details class="card words fold" data-k="words"'+(S.op&&S.op.words?' open':'')+'><summary><b>💬 מילים ראשונות'+(L?' ב'+L[0]:': המטבע')+'</b>'+(dw?'<span class="note">מילת היום: <bdi lang="'+L[1]+'">'+esc(dw[0])+'</bdi> · '+esc(dw[2])+'</span>':'')+'</summary>'+(L?'<p class="note">לוחצים ושומעים.</p>':'')+(L?'<div class="wl">'+L[2].map(function(p,i){return '<button data-act="say" data-i="'+i+'"><span class="w" lang="'+L[1]+'">'+esc(p[0])+'</span><span class="h">'+esc(p[1])+'</span><small>'+esc(p[2])+'</small></button>'}).join('')+'</div>':'')
  +(cur?'<div class="cur"><b>💶 המטבע: '+esc(curName(cur))+'</b>'+(ex?'<div class="ex">'+ex+'</div><small class="note">שער יציג של הבנק המרכזי האירופי (frankfurter.app), בכרטיס אשראי ובחלפן זה קצת אחרת.</small>':'')+'</div>':'')+'</details>'}
 // the children's corner: a quiz made from the trip itself, and a passport that gets a stamp for each trip
 function quizQs(){var d=D(),cc=ccOf(d),l=langOf(d),q=[],pool=function(arr,ok){var o=arr.filter(function(x){return x!==ok});for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}var a=[ok].concat(o.slice(0,2));return a.sort(function(){return Math.random()-.5})};
