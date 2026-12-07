@@ -338,7 +338,7 @@ async function postDest(req, env) {
   const hit = await env.DB.prepare('SELECT json FROM dests WHERE k=?').bind(k).first();
   const prev = hit ? JSON.parse(hit.json) : null;
   if (prev && code && HEBN[code]) prev.n = HEBN[code];
-  if (prev && !(prev.ai && (prev.v || 0) < 3)) return json({ dest: prev });
+  if (prev) return json({ dest: prev }); // an existing record is served at once; stale ones are rebuilt in the background by prebuild
   if (!env.AI) return prev ? json({ dest: prev }) : json({ error: 'unavailable' }, 503);
   if (await bump(env, 'dest:' + d + ':' + today()) > 8) return json({ error: 'limit' }, 429);
   const input = JSON.stringify({ place: q, country: il ? 'Israel' : undefined, iata: code || undefined, lat: hint.la ?? undefined, lon: hint.lo ?? undefined });
@@ -731,7 +731,7 @@ async function shareInFallback(req) {
 }
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(Promise.allSettled([runReminders(env), prebuild(env), runAlerts(env)]));
+    ctx.waitUntil(Promise.allSettled([runReminders(env), prebuild(env, 4), runAlerts(env)]));
   },
   async fetch(req, env) {
     const url = new URL(req.url);
