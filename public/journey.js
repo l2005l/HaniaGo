@@ -446,8 +446,8 @@
   function play() {
     var F = J.f; if (!F) return;
     if (F.p >= 1) F.p = 0;
-    F.playing = true; F.follow = true; setPlay(true);
-    if (ready() && !REDUCE) { var c = F.pos || F.A; J.map.easeTo({ center: [c.lo, c.la], zoom: 3.4, pitch: 30, duration: 1200 }); }
+    F.playing = true; F.follow = true; cancelAnimationFrame(J.raf); setPlay(true);
+    if (ready() && !REDUCE) { var c = F.pos || F.A; J.map.stop(); J.map.jumpTo({ center: [c.lo, c.la], zoom: 3.4, pitch: 30 }); }
     var last = performance.now();
     var tick = function (now) {
       if (!J || !F.playing) return;
