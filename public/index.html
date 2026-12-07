@@ -1259,7 +1259,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[data-par
  else if(act==='shcancel'){S.shareIn=null;S.shName=null;S.shMsg2='';render(1)}
  else if(act==='shpaste'){var lk=String(S.shLink||'').match(/https?:\/\/[^\s]+/);if(!lk){S.shMsg2='הדביקו קישור שמתחיל ב-https.';render(1)}else{S.shareIn={link:lk[0].slice(0,500),name:''};S.shName=null;S.shMsg2='';render()}}
  else if(act==='newtrip'){ev('new_trip');if(!window.confirm||confirm('להתחיל טיול חדש? היעד, התאריכים, הטיסה, המסלול והתקציב יתאפסו. בני המשפחה והיעדים שבניתם נשמרים.'+(TRIP?' הטיול משותף, והאיפוס יחול גם אצל מי שמתכנן אתכם.':''))){
-  var td=new Date(Date.now()+30*864e5);['sel','cust','pdone','myHotel','mhOpts','planRes','pack','pnote'].forEach(function(k){S[k]=k==='sel'?{}:null});
+  S.seen={};S.quiz=null;S.bingo=null;var td=new Date(Date.now()+30*864e5);['sel','cust','pdone','myHotel','mhOpts','planRes','pack','pnote'].forEach(function(k){S[k]=k==='sel'?{}:null});
   S.custDest='';S.planTxt='';S.planMsg='';S.pday=-1;S.fDep='';S.fPrice='';S.ticketNo='';S.ticketCode='';S.flight=0;S.wazeMin='';S.exp=[];S.budget='';S.newDest='';S.err2='';S.direct=false;S.nights=4;
   S.legs=null;S.legI=0;S.date=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);S.abroad=true;S.dest='rome';S.destPicked=false;S.tab='family';try{history.replaceState(null,'','#family')}catch(x){}render()}}
  else if(act==='say'){var L=LANGS[langOf(D())];if(L){var w=L[2][+b.dataset.i];say(w[0],L[1])}}
