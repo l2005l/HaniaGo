@@ -354,6 +354,8 @@
     J.el.querySelectorAll('.jy-chips button').forEach(function (b) { var on = String(J.mode) === b.dataset.m; b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   }
 
+  // a destination missing from the list: a fixed zone from its longitude, close enough for the clock on the pass
+  function tzOf(code, lo) { if (TZ[code]) return TZ[code]; var h = Math.round((+lo || 0) / 15); return h === 2 ? 'Asia/Jerusalem' : 'Etc/GMT' + (h > 0 ? '-' : '+') + Math.abs(h); }
   function hasRet(d) { return !!(d.flight && d.flight.ret && d.flight.ret.dep); }
   function go(mode, again) {
     if (!J) return;
@@ -398,7 +400,7 @@
   /* ---------- the flight ---------- */
   function flight() {
     var d = J.data, fl = d.flight, code = (d.dest.code || '').toUpperCase(), rt = J.leg === 'ret' && hasRet(d);
-    var tz = TZ[code] || '', DST = { la: d.dest.la, lo: d.dest.lo }, A = rt ? DST : TLV, B = rt ? TLV : DST;
+    var tz = tzOf(code, d.dest.lo), DST = { la: d.dest.la, lo: d.dest.lo }, A = rt ? DST : TLV, B = rt ? TLV : DST;
     var F = J.f = rt ? makeFlight(DST, TLV, fl.ret.date, fl.ret.dep || '18:00', tz || 'Asia/Jerusalem', fl.ret.dur > 20 ? fl.ret.dur : (fl.dur > 20 ? fl.dur : 0), code, 'TLV', tz, fl.ret.air ? fl.ret : fl)
       : makeFlight(A, B, fl.date, fl.dep, 'Asia/Jerusalem', fl.dur > 20 ? fl.dur : 0, 'TLV', code, tz, fl), mins = F.mins, dep = F.dep;
     F.rt = rt; F.fromN = rt ? d.dest.n : 'נתב״ג'; F.toN = rt ? 'נתב״ג' : d.dest.n; F.no = rt ? (fl.ret.no || '') : (fl.no || '');
@@ -774,7 +776,7 @@
   }
 
   async function film(g, rec, R, say, barTo) {
-    var d = J.data, map = J.map, fl = d.flight, code = (d.dest.code || '').toUpperCase(), tz = TZ[code] || '';
+    var d = J.data, map = J.map, fl = d.flight, code = (d.dest.code || '').toUpperCase(), tz = tzOf(code, d.dest.lo);
     var live = function () { return J && J.rec === R && !R.cancel; };
     // everything the video shows, loaded first
     var air = J.air || {}, dayList = d.days.map(function (x, i) { return { i: i, x: x, stops: x.stops.slice(0, 5) }; }).filter(function (x) { return x.stops.length; });
