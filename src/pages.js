@@ -8,17 +8,21 @@ export const PAGES = Object.fromEntries(Object.keys(BUILTIN).map((k) => [slugOf(
 const nis = (n) => '₪' + Math.round(n).toLocaleString('en-US');
 const who = { kids: 'לילדים', all: 'לכל המשפחה', adults: 'למבוגרים ולילדים גדולים' };
 
-const CSS = `:root{--bg:#EEF4F5;--surface:#fff;--ink:#12303A;--muted:#567079;--line:#D3DFE2;--sea:#0B7A8C;--sun:#F2B01E}
-@media (prefers-color-scheme:dark){:root{--bg:#0C1A1F;--surface:#15272E;--ink:#E6F0F2;--muted:#93ABB3;--line:#294049;--sea:#45BACD}}
+const CSS = `:root{--bg:#F1F4F9;--surface:#fff;--ink:#0E1E33;--muted:#5A6A80;--line:#DDE4EE;--sea:#1B4F8F;--sun:#FFB23F;--night:#0F2A4D}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1626;--surface:#13233A;--ink:#E6EDF8;--muted:#9DB0C8;--line:#24395A;--sea:#7FB0F0}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Assistant','Arial Hebrew',Arial,sans-serif;font-size:17px;line-height:1.6}
 .w{max-width:680px;margin:0 auto;padding:20px 16px 60px}h1{font-size:30px;line-height:1.2;margin:8px 0 12px}h2{font-size:22px;margin:28px 0 10px}h3{font-size:18px;margin:0 0 4px}
 p{margin:0 0 12px}a{color:var(--sea)}.m{color:var(--muted);font-size:15px}.c{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
 .t{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--bg);margin-inline-end:6px}
 .b{display:block;text-align:center;background:var(--sea);color:#fff;font-weight:700;font-size:18px;padding:14px;border-radius:14px;text-decoration:none;margin:20px 0}
-@media (prefers-color-scheme:dark){.b{color:#06222A}}ol{padding-inline-start:22px}li{margin-bottom:6px}.logo{font-weight:800;font-size:20px;text-decoration:none;color:var(--ink)}.logo span{color:var(--sea)}`;
+@media (prefers-color-scheme:dark){.b{color:#0B1626}}ol{padding-inline-start:22px}li{margin-bottom:6px}.logo{font-weight:800;font-size:20px;text-decoration:none;color:var(--ink)}.logo span{color:var(--sun)}
+.logo{display:inline-flex;align-items:center;gap:8px;font-family:'Rubik','Assistant',Arial,sans-serif}
+.logo::before{content:"";width:28px;height:28px;border-radius:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%230F2A4D'/%3E%3Cpath d='M9 20.5 30 11l-6.5 19-4.2-7.6L9 20.5Z' fill='%23fff'/%3E%3Ccircle cx='29.5' cy='28.5' r='3.5' fill='%23FFB23F'/%3E%3C/svg%3E") center/cover}
+h1,h2,h3{font-family:'Rubik','Assistant',Arial,sans-serif;letter-spacing:-.01em}
+.c{box-shadow:0 1px 0 rgba(14,30,51,.04),0 8px 24px rgba(14,30,51,.06)}`;
 
 function shell(title, desc, path, body) {
-  return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="article"><meta property="og:url" content="${SITE}${path}"><link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="w"><a class="logo" href="/">Hania<span>Go</span></a>${body}<p class="m">המחירים, הגילים וזמני הביקור בעמוד הם הערכה לתכנון. לפני שמזמינים כדאי לבדוק שעות פתיחה ומחירים מול המקום עצמו. · <a href="/d">כל היעדים</a> · <a href="/">תכנון טיול ב-HaniaGo</a></p></div></body></html>`;
+  return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0F2A4D"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="article"><meta property="og:url" content="${SITE}${path}"><link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="w"><a class="logo" href="/">Hania<span>Go</span></a>${body}<p class="m">המחירים, הגילים וזמני הביקור בעמוד הם הערכה לתכנון. לפני שמזמינים כדאי לבדוק שעות פתיחה ומחירים מול המקום עצמו. · <a href="/d">כל היעדים</a> · <a href="/">תכנון טיול ב-HaniaGo</a></p></div></body></html>`;
 }
 
 /* a simple day plan: the days in the middle get two places each, close to each other */
