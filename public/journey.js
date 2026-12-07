@@ -465,11 +465,12 @@
     F.playing = true; F.follow = true; cancelAnimationFrame(J.raf); setPlay(true);
     var ap = J.el.querySelector('[data-aph]'); if (ap) ap.hidden = true;
     if (ready()) J.map.stop();
-    var last = performance.now();
+    var last = 0;
     var tick = function (now) {
       if (!J || !F.playing) return;
-      F.p = Math.min(1, F.p + (now - last) / FLY_MS); last = now;
-      at(F.p);
+      if (!last) last = now;
+      F.p = Math.max(0, Math.min(1, F.p + Math.max(0, now - last) / FLY_MS)); last = now;
+      try { at(F.p); } catch (e) {}
       if (F.p >= 1) { F.playing = false; setPlay(false); land(); return; }
       J.raf = requestAnimationFrame(tick);
     };
