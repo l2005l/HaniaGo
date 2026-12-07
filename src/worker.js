@@ -540,7 +540,7 @@ const ROUTES = {
   'GET /api/account/summary': accountSummary, 'OPTIONS /api/account/summary': summaryPreflight,
   'GET /api/trip': getTrip, 'PUT /api/trip': putTrip, 'POST /api/share': postShare, 'GET /api/share': getShare, 'GET /api/reports': getReports, 'POST /api/reports': postReport,
   'GET /api/admin/queue': adminQueue, 'POST /api/admin/approve': adminApprove, 'POST /api/click': postClick, 'POST /api/ev': postEvent,
-  'POST /api/stay': (req, env) => postStay(req, env, { askJson, cacheGet, cachePut, bump, json, bad }), 'GET /api/flights': getFlights, 'GET /api/route': getRoute, 'GET /api/train': getTrain, 'POST /api/dest': postDest, 'GET /api/places': getPlaces, 'GET /api/offers': getOffers, 'GET /api/geo': getGeo, 'GET /api/destlist': getDestList, 'GET /api/resolve': getResolve, 'GET /api/push/key': pushKey, 'POST /api/push/sub': pushSub, 'POST /api/push/unsub': pushUnsub, 'POST /api/push/msg': pushMsg, 'POST /api/push/test': pushTest, 'GET /api/where': getWhere, 'GET /api/weather': getWeather, 'GET /api/fx': getFx, 'POST /api/notes': postNotes,
+  'POST /api/stay': (req, env) => postStay(req, env, { askJson, cacheGet, cachePut, bump, json, bad }), 'GET /api/rate': getRate, 'GET /api/flights': getFlights, 'GET /api/route': getRoute, 'GET /api/train': getTrain, 'POST /api/dest': postDest, 'GET /api/places': getPlaces, 'GET /api/offers': getOffers, 'GET /api/geo': getGeo, 'GET /api/destlist': getDestList, 'GET /api/resolve': getResolve, 'GET /api/push/key': pushKey, 'POST /api/push/sub': pushSub, 'POST /api/push/unsub': pushUnsub, 'POST /api/push/msg': pushMsg, 'POST /api/push/test': pushTest, 'GET /api/where': getWhere, 'GET /api/weather': getWeather, 'GET /api/fx': getFx, 'POST /api/notes': postNotes,
   'GET /api/alerts': listAlerts, 'POST /api/alerts': (req, env) => createAlert(req, env), 'POST /api/alerts/delete': deleteAlert, 'POST /api/alerts/endpoint': syncEndpoint,
 };
 export { NOTES };
@@ -611,6 +611,17 @@ async function getResolve(req, env, url) {
   return json(out);
 }
 
+/* ---- exchange rate from the shekel, through us: the browser could not call the rate service itself (CORS) ---- */
+async function getRate(req, env) {
+  const to = (new URL(req.url).searchParams.get('to') || '').toUpperCase(); if (!/^[A-Z]{3}$/.test(to)) return bad('to');
+  const k = 'rate:' + to, hit = await cacheGet(env, k); if (hit) return json(hit);
+  let rate = null;
+  for (const u of ['https://api.frankfurter.dev/v1/latest?base=ILS&symbols=' + to, 'https://api.frankfurter.app/latest?from=ILS&to=' + to]) {
+    try { const r = await fetch(u); if (!r.ok) continue; const j = await r.json(); if (j && j.rates && +j.rates[to] > 0) { rate = +j.rates[to]; break; } } catch (e) { /* try the next */ }
+  }
+  const out = { rate }; if (rate) await cachePut(env, k, out, 6 * 36e5);
+  return json(out);
+}
 /* ---- the destination list, and which ones are already built ---- */
 async function getDestList(req, env) {
   const hit = await cacheGet(env, 'destlist1'); if (hit) return json(hit);
