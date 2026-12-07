@@ -128,16 +128,16 @@ test('offers match attractions by name in either direction', () => {
 test('a generated destination is validated before it is stored', () => {
   assert.equal(cleanDest({ error: true }), null);
   assert.equal(cleanDest({ n: 'x', hotel: { n: 'h', la: 999, lo: 1 }, at: [] }), null);
-  const three = [1, 2, 3].map((i) => ({ n: 'a' + i, la: 25 + i / 100, lo: 55 }));
+  const three = [1, 2, 3].map((i) => ({ n: 'נקודה ' + 'אבגדה'[i], la: 25 + i / 100, lo: 55 }));
   const noHotel = cleanDest({ n: 'דובאי', at: three }, { code: 'DXB', la: 25.2, lo: 55.3 });
   assert.deepEqual([noHotel.code, noHotel.abroad, noHotel.hotel.la, noHotel.hotel.n], ['DXB', 1, 25.2, 'מלון משפחתי במרכז העיר']);
-  const at = [1, 2, 3].map((i) => ({ n: 'a' + i, la: 41 + i / 100, lo: 2, who: 'weird', min: '4', a: 10, c: 5, rec: 'r' }));
+  const at = [1, 2, 3].map((i) => ({ n: 'נקודה ' + 'אבגדה'[i], la: 41 + i / 100, lo: 2, who: 'weird', min: '4', a: 10, c: 5, rec: 'r' }));
   const d = cleanDest({ n: 'ברצלונה', en: 'Barcelona', code: 'bcn', abroad: true, hotel: { n: 'h', la: 41.4, lo: 2.1, p: 600 }, at });
   assert.equal(d.code, 'BCN'); assert.equal(d.at[0].who, 'all'); assert.equal(d.at[0].min, 4);
 });
 
 test('a built destination is cached, so the model runs once for everyone', async () => {
-  let runs = 0; const at = [1, 2, 3].map((i) => ({ n: 'a' + i, la: 41, lo: 2 }));
+  let runs = 0; const at = [1, 2, 3].map((i) => ({ n: 'נקודה ' + 'אבגדה'[i], la: 41 + i / 100, lo: 2 }));
   const env = { DB: fakeD1(), AI: { run: async () => { runs++; return { response: JSON.stringify({ n: 'ברצלונה', hotel: { n: 'h', la: 41, lo: 2 }, at }) }; } } };
   await call(env, 'POST', '/api/dest', { device: dev(1), body: { q: 'Barcelona' } });
   const r = await (await call(env, 'POST', '/api/dest', { device: dev(2), body: { q: 'barcelona' } })).json();
@@ -151,7 +151,7 @@ test('a model answer wrapped in prose or a code fence still parses', () => {
 });
 
 test('a destination that fails once is retried, and the search key is the airport code', async () => {
-  let runs = 0; const at = [1, 2, 3].map((i) => ({ n: 'a' + i, la: 25, lo: 55 }));
+  let runs = 0; const at = [1, 2, 3].map((i) => ({ n: 'נקודה ' + 'אבגדה'[i], la: 25 + i / 100, lo: 55 }));
   const env = { DB: fakeD1(), AI: { run: async () => (++runs === 1 ? { response: '{"n":"cut' } : { response: JSON.stringify({ n: 'דובאי', at }) }) } };
   const r = await (await call(env, 'POST', '/api/dest', { device: dev(1), body: { q: 'דובאי', code: 'dxb', la: 25.2, lo: 55.3 } })).json();
   assert.equal(r.dest.code, 'DXB'); assert.equal(runs, 2);
@@ -165,7 +165,7 @@ test('search results keep only cities with an airport code', () => {
 });
 
 test('a destination asked for as Israeli is stored as domestic, whatever the model says', async () => {
-  const at = [1, 2, 3].map((i) => ({ n: 'a' + i, la: 30.6, lo: 34.8 }));
+  const at = [1, 2, 3].map((i) => ({ n: 'נקודה ' + 'אבגדה'[i], la: 30.6 + i / 100, lo: 34.8 }));
   const env = { DB: fakeD1(), AI: { run: async () => ({ response: JSON.stringify({ n: 'מצפה רמון', code: 'TLV', abroad: true, at }) }) } };
   const r = await (await call(env, 'POST', '/api/dest', { device: dev(1), body: { q: 'מצפה רמון', il: true } })).json();
   assert.deepEqual([r.dest.abroad, r.dest.code], [0, '']);
@@ -424,4 +424,14 @@ test('flights home: from the destination to Tel Aviv, one way, cached apart from
     await call(env, 'GET', '/api/flights?dest=FCO&date=2026-12-24');
     assert.equal(seen.length, 2); assert.equal(seen[1].get('origin'), 'TLV');
   } finally { globalThis.fetch = real; }
+});
+
+test('a generated destination drops repeats, same-spot places and generic stand-ins, and refuses non-Hebrew names', () => {
+  const mk = (extra) => ({ n: 'ים המלח', hotel: { n: 'h', la: 31.5, lo: 35.4 }, at: [
+    { n: 'מצדה', en: 'Masada', la: 31.3156, lo: 35.3536 }, { n: 'שמורת עין גדי', en: 'Ein Gedi', la: 31.4604, lo: 35.3896 }, { n: 'קומראן', en: 'Qumran', la: 31.7415, lo: 35.459 }, ...extra ] });
+  const d = cleanDest(mk([{ n: 'חנות בדואית', la: 31.6, lo: 35.5 }, { n: 'מצדה', la: 31.4, lo: 35.4 }, { n: 'נקודה זהה', la: 31.3156, lo: 35.3536 }, { n: 'עינות צוקים', en: 'Einot Tzukim', la: 31.7108, lo: 35.455 }]), { il: true });
+  assert.deepEqual(d.at.map((x) => x.n), ['מצדה', 'שמורת עין גדי', 'קומראן', 'עינות צוקים']);
+  assert.equal(d.v, 3);
+  assert.equal(cleanDest({ ...mk([]), n: 'Ανκοκ' }, { il: true }), null);
+  assert.equal(cleanDest({ ...mk([]), n: 'Bangkok' }, { il: true }), null);
 });
