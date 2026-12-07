@@ -190,18 +190,21 @@ export function mapFlights(data, marker = '') {
     .filter((f) => { const k = f.airline + f.number + f.dep; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 async function getFlights(req, env, url) {
-  const dest = str(url.searchParams.get('dest'), 3).toUpperCase(), date = str(url.searchParams.get('date'), 10), back = url.searchParams.get('back') === '1', ret = back ? '' : str(url.searchParams.get('ret'), 10), direct = url.searchParams.get('direct') === '1';
+  const dest = str(url.searchParams.get('dest'), 3).toUpperCase(), date = str(url.searchParams.get('date'), 10), back = url.searchParams.get('back') === '1', ret = back ? '' : str(url.searchParams.get('ret'), 10), direct = url.searchParams.get('direct') === '1', near = !ret && url.searchParams.get('near') === '1';
   if (!/^[A-Z]{3}$/.test(dest) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad('params');
   if (!env.TRAVELPAYOUTS_TOKEN) return json({ available: false, reason: 'no_key' });
-  const k = 'fl2:' + (back ? 'back:' : '') + dest + ':' + date + ':' + ret + ':' + (direct ? 1 : 0);
+  const k = 'fl2:' + (near ? 'near:' : '') + (back ? 'back:' : '') + dest + ':' + date + ':' + ret + ':' + (direct ? 1 : 0);
   const hit = await cacheGet(env, k); if (hit) return json(hit);
-  const q = new URLSearchParams({ origin: back ? dest : 'TLV', destination: back ? 'TLV' : dest, departure_at: date, currency: 'ils', sorting: 'price', direct: String(direct), limit: '20', one_way: ret ? 'false' : 'true', token: env.TRAVELPAYOUTS_TOKEN });
+  const q = new URLSearchParams({ origin: back ? dest : 'TLV', destination: back ? 'TLV' : dest, departure_at: near ? date.slice(0, 7) : date, currency: 'ils', sorting: 'price', direct: String(direct), limit: near ? '100' : '20', one_way: ret ? 'false' : 'true', token: env.TRAVELPAYOUTS_TOKEN });
   if (/^\d{4}-\d{2}-\d{2}$/.test(ret)) q.set('return_at', ret);
   try {
     const r = await fetch('https://api.travelpayouts.com/aviasales/v3/prices_for_dates?' + q, { headers: { 'accept-encoding': 'gzip, deflate' } });
     const j = await r.json();
     if (!r.ok || !j.success) return json({ available: false, reason: 'provider' });
-    const out = { available: true, checkedAt: Date.now(), flights: mapFlights(j.data, env.TP_MARKER) };
+    let flights = mapFlights(j.data, env.TP_MARKER);
+    // nearby days: the same month, up to three days either side, closest day first
+    if (near) { const t = Date.parse(date), gap = (f) => Math.abs(Date.parse(f.date) - t) / 864e5; flights = flights.filter((f) => f.date && gap(f) <= 3).sort((a, b) => gap(a) - gap(b) || a.price - b.price).slice(0, 20); }
+    const out = { available: true, checkedAt: Date.now(), flights };
     await cachePut(env, k, out, 6 * 3600e3);
     return json(out);
   } catch { return json({ available: false, reason: 'provider' }); }
