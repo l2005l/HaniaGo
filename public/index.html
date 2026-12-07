@@ -300,6 +300,10 @@ details.fold>summary::after{content:"";position:absolute;inset-inline-end:6px;to
 details.fold[open]>summary::after{transform:translateY(-30%) rotate(225deg)}
 details.fold[open]>summary{margin-bottom:10px}
 details.fold>summary:focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:8px}
+.gl{display:flex;flex-direction:column;gap:8px}
+.gl a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--sea-soft);color:inherit;text-decoration:none;font-weight:600;min-height:44px}
+.gl a i{font-style:normal;font-size:20px}
+.gl a::after{content:"↗";margin-inline-start:auto;color:var(--sea);font-weight:700}
 .words .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .words .wl button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px 10px 12px;padding-inline-end:34px;border-radius:14px;background:var(--sea-soft);position:relative}
 .words .wl button::after{content:"🔊";position:absolute;inset-inline-end:10px;top:10px;font-size:14px;opacity:.7}
@@ -844,6 +848,9 @@ function packCard(){var L=packItems(),pk=S.pack||{},done=L.filter(function(x){re
  L.forEach(function(x,i){if(x[0]!==g){if(g)h+='</details>';g=x[0];h+='<details class="pk"'+(g===firstOpen?' open':'')+'><summary>'+g+' <span class="note" style="margin-inline-start:auto;margin-inline-end:8px">'+G[g][0]+'/'+G[g][1]+'</span></summary>'}h+='<label for="pk'+i+'" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:36px"><input id="pk'+i+'" type="checkbox" data-pack="'+esc(x[1])+'"'+(pk[x[1]]?' checked':'')+'>'+esc(x[1])+'</label>'+(x[1]===CAMKEY?'<button class="lnk" data-act="camguide">איך מפעילים</button>':'')});return h+(g?'</details>':'')+'</div>'}
 function homeIn(){return S.home==='other'?'<label for="hmn">שם העיר או היישוב<input id="hmn" data-f="homeName" value="'+esc(S.homeName||'')+'"></label>':''}
 function homeNm(){return S.home==='other'&&(S.homeName||'').trim()?S.homeName.trim().slice(0,60):''}
+// short guides on hania360.com for the things families ask before a flight
+function guidesCard(){var G=[['kids-passport-before-flight','🛂','דרכון לילדים: תוקף והסכמת הורים'],['esim-abroad-family','📶','eSIM בחו״ל: גלישה בלי הפתעות בחשבון'],['flight-cancellation-compensation-israel','💸','טיסה בוטלה או התעכבה: מה מגיע לכם']];
+ return '<details class="card fold" data-k="guides"'+op('guides')+'><summary><b>📚 לפני הטיסה: 3 מדריכים קצרים</b><span class="note">דרכונים, גלישה בחו״ל, ופיצוי על עיכוב</span></summary><div class="gl">'+G.map(function(g){return '<a href="https://hania360.com/guides/'+g[0]+'?from=haniago" target="_blank" rel="noopener"><i>'+g[1]+'</i><span>'+g[2]+'</span></a>'}).join('')+'</div><p class="note">מדריכים מאתר Hania360, שגם בנה את HaniaGo.</p></details>'}
 function vLeave(){var d=D();if(!d.abroad)return vLeave0();loadDrive();
  var h='<h2>יציאה מהבית</h2><div class="card"><label for="home">מאיפה יוצאים<select id="home" data-f="home">'+Object.keys(HOME).map(function(k){return '<option value="'+k+'"'+(k===S.home?' selected':'')+'>'+HOME[k][0]+'</option>'}).join('')+'</select></label>'+homeIn()+seg('mode',[['car','ברכב'],['train','ברכבת']])+'</div>',lp=leavePlan();
  if(!lp)return h+'<div class="card"><p>כדי לחשב מתי לצאת צריך את שעת ההמראה. בחרו טיסה או הזינו אותה במסך הטיסה.</p><button class="pri" data-go="flight">למסך הטיסה</button></div>'+packCard();
@@ -855,7 +862,7 @@ function vLeave(){var d=D();if(!d.abroad)return vLeave0();loadDrive();
   +'<a class="btn pri" target="_blank" rel="noopener" href="'+waze(32.0004,34.8706)+'">ניווט לנתב״ג ב-Waze</a><label for="wz">זמן נסיעה בדקות, לעדכון ידני<input id="wz" type="number" min="0" inputmode="numeric" data-f="wazeMin" value="'+esc(S.wazeMin||'')+'"></label></div>';
  else h+='<div class="card"><h3>איזו רכבת</h3>'+(TRN.r&&TRN.r.available?'<p>הרכבת שלכם יוצאת ב-<b class="num">'+hm(TRN.r.dep)+'</b>'+(TRN.r.from?' מ'+esc(TRN.r.from):'')+' ומגיעה לנתב״ג ב-<b class="num">'+hm(TRN.r.arr)+'</b>.</p><p class="note">'+(TRN.r.changes?'עם '+(TRN.r.changes===1?'החלפה אחת':TRN.r.changes+' החלפות')+' בדרך. ':'בלי החלפות. ')+(TRN.r.bus?'כולל קטע באוטובוס עד התחנה. ':'')+'לפי לוח הזמנים ב-Google. בדקו שוב ביום הנסיעה.</p>':'<p class="note">'+(TRN.r?'לא נמצאה רכבת מתאימה לשעה הזאת (בלילה, בשבת ובחג אין רכבות), ולכן מוצגת השעה האחרונה שמתאימה.':'מחפש את הרכבת המתאימה…')+' הקישור פותח את הרכבות לנתב״ג.</p>')
   +'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(gmap(32.0004,34.8706,'transit'))+'">רכבות לנתב״ג ב-Google Maps</a><a class="btn" target="_blank" rel="noopener" href="https://www.rail.co.il/">לוח הזמנים של רכבת ישראל</a><p class="note">הרכבת לא פועלת בשבת ובחג.</p></div>';
- return h+packCard()+'<button class="pri" data-go="plan">המשך למסלול</button>'}
+ return h+packCard()+guidesCard()+'<button class="pri" data-go="plan">המשך למסלול</button>'}
 function vCommunity(){var d=D(),h='<h2>קהילה וטיפים</h2>';
  h+='<div class="card"><h3>איך זה עובד</h3><p class="note">משוב ממסך המסלול נשמר כאן ומקוצר אוטומטית לטיפ או לאזהרה. משוב בלי מידע שימושי לא נשמר. דיווחים על אותו מקום ואותו נושא מתאחדים לשורה אחת, ואפשר לדווח פעם אחת על כל נושא ועד 5 פעמים ביום.</p><p class="note">טיפ מוצג לכולם אחרי ששתי משפחות דיווחו עליו. בכל עצירה מוצגים עד שלושה, ודיווח פג אחרי 12 חודשים.</p></div>';
  h+='<div class="card"><h3>המלצה מיוצר תוכן או מקבוצה</h3><p class="note">רק תוכן שלכם, או תוכן שקיבלתם רשות לשתף.</p><label for="crp">מקום ב'+esc(d.n)+'<select id="crp" data-f="crPlace">'+d.at.map(function(x){return '<option'+(S.crPlace===x.n?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select></label>'
@@ -967,7 +974,7 @@ function tripTop(){var f=tripCard();if(!f)return '';if(S.tab==='family'||(S.tab=
  var t=(f.match(/<h3>([\s\S]*?)<\/h3>/)||[])[1]||'',n=(f.match(/data-go=|data-act="camguide"/g)||[]).length;
  return '<button class="tcmini" data-act="tcopen">'+t+'<span>'+(n?n+' דברים לסגור · ':'')+'פתיחה</span></button>'}
 function newsCard(){if(SEENV===VERSION||S.tab!=='family')return '';return '<details class="card news"><summary><span>✨ <b>מה חדש</b> · גרסה '+VERSION+'</span><button data-act="newsok" aria-label="הבנתי, להסתיר">✕</button></summary><ul>'+WHATSNEW.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>'}
-function verLine(){return (navigator.onLine===false?'<p class="note" role="status" style="text-align:center">אין חיבור לרשת. המסלול השמור זמין, ומחירים והטבות יתעדכנו כשהחיבור יחזור.</p>':'')+'<p class="note" style="text-align:center">HaniaGo · גרסה '+VERSION+' · <a href="/d">יעדים</a> · <button data-act="newsshow" style="min-height:44px;border:0;background:none;padding:0 4px;color:inherit;text-decoration:underline;font-weight:400">מה חדש</button></p>'}
+function verLine(){return (navigator.onLine===false?'<p class="note" role="status" style="text-align:center">אין חיבור לרשת. המסלול השמור זמין, ומחירים והטבות יתעדכנו כשהחיבור יחזור.</p>':'')+'<p class="note" style="text-align:center">HaniaGo · גרסה '+VERSION+' · <a href="/d">יעדים</a> · <a href="https://hania360.com/?from=haniago" target="_blank" rel="noopener">עוד מ-Hania360</a> · <button data-act="newsshow" style="min-height:44px;border:0;background:none;padding:0 4px;color:inherit;text-decoration:underline;font-weight:400">מה חדש</button></p>'}
 function ev(e){if(EVS[e])return;EVS[e]=1;try{fetch('/api/ev',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:e}),keepalive:true}).catch(function(){})}catch(x){}}
 /* a place handed over from another app (Android share sheet) or pasted as a Google Maps link */
 function readShare(){var q;try{q=new URLSearchParams(location.search)}catch(e){return}
