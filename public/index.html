@@ -329,6 +329,7 @@ details.fold>summary:focus-visible{outline:3px solid var(--sun);outline-offset:4
 .door small{font-size:12px;color:var(--muted);line-height:1.25}
 .door button:focus-visible i{outline:3px solid var(--sun)}
 .door{overflow:hidden}.door ol{-webkit-mask-image:linear-gradient(to left,#000 82%,transparent);mask-image:linear-gradient(to left,#000 82%,transparent)}
+.iltips{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.iltips li{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--sea-soft);font-size:14px;line-height:1.45}.iltips b{font:700 14px var(--display)}
 .dprog{margin:6px 6px 0}.dprog i{display:block;position:relative;height:4px;border-radius:2px;background:var(--line);--f:0}.dprog i::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--f)*100%);min-width:16%;border-radius:2px;background:var(--sun)}.dprog u{position:absolute;top:-9px;inset-inline-start:calc(var(--f)*(100% - 16px));text-decoration:none;font-size:14px;line-height:1;transform:scaleX(-1)}
 .bingo .bg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .bingo .bg button{min-height:74px;font:700 13.5px/1.25 var(--display);padding:6px;border-radius:14px;background:var(--surface);border:1.5px dashed var(--line);white-space:normal}
@@ -380,7 +381,34 @@ var DEST={
   A('גן החיות התנ״כי',31.746,35.177,'kids',0,67,52,'הרכבת הקטנה חוסכת עלייה'),A('העיר העתיקה והכותל',31.7767,35.2345,'all',0,0,0,'כניסה משער יפו'),
   A('מוזיאון המדע',31.774,35.202,'kids',4,55,55,'חצר המשחקים בחוץ'),A('שוק מחנה יהודה',31.785,35.212,'all',0,0,0,'ארוחת צהריים בשוק'),
   A('עיר דוד',31.773,35.236,'all',6,40,20,'נקבת השילוח, להביא פנס'),A('מוזיאון ישראל',31.7722,35.2043,'adults',8,62,0,'אגף הנוער פתוח לילדים'),
-  A('מגדל דוד',31.776,35.228,'all',6,50,25,'המיצג הלילי בהזמנה מראש'),A('טיילת ארמון הנציב',31.75,35.235,'all',0,0,0,'תצפית על העיר העתיקה'),A('האקווריום',31.744,35.172,'kids',0,60,45,'צמוד לגן החיות'),A('גן סאקר',31.781,35.207,'kids',0,0,0,'מגרשי משחקים ודשא לפיקניק'),A('התחנה הראשונה',31.768,35.224,'all',0,0,0,'מסעדות ופעילות לילדים'),A('יד ושם',31.774,35.175,'adults',10,0,0,'כניסה מגיל 10, בהזמנה מראש')]}
+  A('מגדל דוד',31.776,35.228,'all',6,50,25,'המיצג הלילי בהזמנה מראש'),A('טיילת ארמון הנציב',31.75,35.235,'all',0,0,0,'תצפית על העיר העתיקה'),A('האקווריום',31.744,35.172,'kids',0,60,45,'צמוד לגן החיות'),A('גן סאקר',31.781,35.207,'kids',0,0,0,'מגרשי משחקים ודשא לפיקניק'),A('התחנה הראשונה',31.768,35.224,'all',0,0,0,'מסעדות ופעילות לילדים'),A('יד ושם',31.774,35.175,'adults',10,0,0,'כניסה מגיל 10, בהזמנה מראש')]},
+ deadsea:{n:'ים המלח',code:'',fuel:110,hotel:{n:'מלון בעין בוקק',la:31.2008,lo:35.3640,p:900},at:[
+  A('חוף עין בוקק',31.2007,35.3636,'all',0,0,0,'מקלחות ומים מתוקים בחוף, להגיע בבוקר'),A('מצדה',31.3156,35.3536,'all',5,31,17,'עולים לפני הצהריים, הרכבל בתשלום נפרד'),
+  A('שמורת עין גדי',31.4604,35.3896,'all',3,29,15,'נחל דוד ומפל בעלייה קצרה, נעלי מים'),A('נחל ערוגות',31.4528,35.3873,'all',6,29,15,'מסלול בתוך המים, לא בימי שיטפון'),
+  A('גן בוטני עין גדי',31.4620,35.3860,'all',0,35,22,'צל ושבילים נוחים לעגלה'),A('חוף קליה',31.7655,35.4785,'all',0,40,30,'חוף מסודר עם מקלחות וחדרי הלבשה'),
+  A('קומראן',31.7415,35.4590,'all',8,29,15,'מקום מציאת מגילות ים המלח'),A('עינות צוקים',31.7108,35.4550,'all',0,29,15,'בריכות מים מתוקים לשכשוך, מוצל')]},
+ telaviv:{n:'תל אביב-יפו',code:'',fuel:60,hotel:{n:'מלון ליד החוף',la:32.0780,lo:34.7690,p:1000},at:[
+  A('יפו העתיקה',32.0540,34.7517,'all',0,0,0,'סמטאות ונמל, הכי יפה לקראת שקיעה'),A('שוק הפשפשים ביפו',32.0510,34.7585,'all',0,0,0,'ליד שעון יפו, בשישי הכי תוסס'),
+  A('טיילת תל אביב',32.0800,34.7660,'all',0,0,0,'הליכה או אופניים מיפו עד הנמל'),A('חוף גורדון',32.0820,34.7660,'all',0,0,0,'מציל עד השקיעה, חניה בתשלום'),
+  A('נמל תל אביב',32.0975,34.7740,'all',0,0,0,'דשא, קפה ומקום לילדים לרוץ'),A('שוק הכרמל',32.0680,34.7690,'all',0,0,0,'סגור בשבת, הכי טוב לפני הצהריים'),
+  A('נווה צדק',32.0615,34.7650,'all',0,0,0,'רחובות הליכה, גלידה וגלריות'),A('פארק הירקון',32.1000,34.8100,'kids',0,0,0,'אופניים, סירות ודשאים'),
+  A('מוזיאון ארץ ישראל',32.1050,34.8040,'all',5,50,40,'פארק ארכיאולוגי ופלנטריום'),A('מוזיאון בית התפוצות',32.1117,34.8049,'all',8,50,40,'חוויה אינטראקטיבית, לבדוק שעות'),
+  A('מוזיאון תל אביב לאמנות',32.0775,34.7870,'adults',8,50,0,'לבדוק שעות פתיחה לפני שיוצאים')]},
+ haifa:{n:'חיפה והכרמל',code:'',fuel:80,hotel:{n:'מלון ליד הגנים הבהאיים',la:32.8110,lo:34.9890,p:750},at:[
+  A('גני הבהאי',32.8142,34.9867,'all',0,0,0,'כניסה חינם, הרבה מדרגות, לבדוק שעות'),A('המושבה הגרמנית בחיפה',32.8195,34.9875,'all',0,0,0,'מסעדות ובתי קפה לאורך השדרה'),
+  A('ואדי ניסנאס',32.8142,34.9987,'all',0,0,0,'שוק וסמטאות, אוכל מקומי בצהריים'),A('מדעטק',32.7767,35.0243,'kids',3,90,80,'במתחם הטכניון, כדאי לשריין שעה'),
+  A('המוזיאון הימי הלאומי',32.8290,34.9735,'all',5,40,30,'אוניות, צוללות ומודלים לילדים'),A('גן האם וגן החיות',32.8040,34.9930,'kids',0,0,0,'פארק משפחות בהר הכרמל'),
+  A('מערות הכרמל',32.6694,34.9690,'all',5,29,15,'מערות פרהיסטוריות, כ-25 דקות מהעיר')]},
+ golan:{n:'רמת הגולן',code:'',fuel:90,hotel:{n:'צימר או מלון בקצרין',la:32.9930,lo:35.6910,p:800},at:[
+  A('קצרין העתיקה',32.9929,35.6905,'all',4,35,22,'כפר מהתקופה הרומית, מוצל חלקית'),A('גמלא',32.9078,35.7384,'all',7,29,15,'מפל גבוה, ירידה תלולה למסלול'),
+  A('מפל הבניאס',33.2470,35.6930,'all',4,29,15,'מסלול קצר וקריר, נעים בקיץ'),A('מבצר נמרוד',33.2478,35.7140,'all',6,31,16,'עלייה תלולה במבצר, תצפית רחבה'),
+  A('הר בנטל',33.1170,35.7650,'all',0,0,0,'תצפית ובית קפה, מגיעים לפני הערב'),A('אתר החרמון',33.3080,35.7810,'all',0,0,0,'בחורף שלג, לבדוק פתיחה ומזג אוויר'),
+  A('יקב רמת הגולן בקצרין',32.9930,35.6900,'adults',18,60,0,'סיור וטעימות, בסופי שבוע להזמין מראש')]},
+ akko:{n:'עכו וראש הנקרה',code:'',fuel:90,hotel:{n:'בית הארחה בעכו העתיקה',la:32.9230,lo:35.0690,p:750},at:[
+  A('אולמות האבירים בעכו',32.9232,35.0692,'all',5,50,35,'כרטיס משולב עם מנהרת הטמפלרים'),A('מנהרת הטמפלרים',32.9220,35.0679,'all',6,0,0,'נכללת בכרטיס המשולב, חשוך ולח'),
+  A('שוק עכו והנמל',32.9215,35.0675,'all',0,0,0,'חומוס ודגים, ללכת על החומה'),A('מסגד אל ג׳זאר',32.9226,35.0678,'all',0,0,0,'לבוש צנוע, לבדוק שעות'),
+  A('ראש הנקרה',33.0900,35.1080,'all',0,65,50,'רכבל ומערות, עמוס בצהריים'),A('אכזיב',33.0467,35.1036,'all',0,31,17,'חוף ומפרצים, מצוין לשכשוך'),
+  A('טיילת נהריה',33.0050,35.0900,'all',0,0,0,'אופניים וגלידה לאורך הים')]}
 };
 var HOME={tlv:['תל אביב',25,18],jlm:['ירושלים',45,28],haifa:['חיפה',75,80],b7:['באר שבע',75,90],net:['נתניה',40,55],other:['עיר אחרת',60,70]};
 var FT=[['06:10',1.25,0,0,'חברה סדירה'],['12:40',1.1,0,0,'חברה סדירה'],['19:30',1,0,0,'לואו קוסט'],['09:15',.7,1,190,'לואו קוסט'],['23:05',.6,1,320,'לואו קוסט']];
@@ -419,7 +447,29 @@ var WARN={'הקולוסיאום':'בלי כרטיס מוזמן מראש התור
  'מרחצאות סצ׳ני':'עמוס מאוד בסופי שבוע, להביא כפכפים','שיט על הדנובה':'קר על הסיפון בערב גם בקיץ','מבצר בודה':'תור ארוך לפוניקולר בשעות השיא',
  'פארק תמנע':'חם מאוד בצהריים, להצטייד בהרבה מים','הקניון האדום':'סולמות וירידות תלולות, לא לקטנים','המצפה התת ימי':'בחופשות עמוס, עדיף להגיע בפתיחה',
  'קיאקים בירדן':'הכול נרטב, להשאיר טלפונים ברכב','הר ארבל':'הירידה במצוק עם יתדות, רק למיטיבי לכת','חמת גדר':'בשבת עומס כבד בכניסה',
- 'העיר העתיקה והכותל':'הרבה מדרגות, קשה עם עגלה','עיר דוד':'בנקבה מים עד הברכיים וחושך מוחלט','שוק מחנה יהודה':'בשישי בצהריים צפוף מאוד'};
+ 'העיר העתיקה והכותל':'הרבה מדרגות, קשה עם עגלה','עיר דוד':'בנקבה מים עד הברכיים וחושך מוחלט','שוק מחנה יהודה':'בשישי בצהריים צפוף מאוד',
+ 'חוף עין בוקק':'לא להישאר במים יותר מרבע שעה, לא לטבול ראש ולא להתגלח יום קודם','מצדה':'בקיץ חם מאוד, עולים לפני 8 בבוקר ולוקחים מים','שמורת עין גדי':'חם מאוד בקיץ והשמורה נסגרת מוקדם','נחל ערוגות':'לא נכנסים בימי שיטפון','חוף קליה':'לא להכניס מים לעיניים, מים מתוקים בחוף',
+ 'שוק הכרמל':'סגור בשבת ובחגים','גני הבהאי':'מדרגות רבות, לא נוח לעגלה','מדעטק':'בחופשות עמוס, לשריין כרטיסים','גמלא':'ירידה תלולה ובחזרה עלייה, לא לקטנים','מבצר נמרוד':'עלייה תלולה, שיש חלק בגשם','אתר החרמון':'בחורף עלולים לסגור את הדרך, לבדוק לפני שיוצאים','ראש הנקרה':'הרכבל נסגר בגלים גבוהים או ברוח חזקה','מסגד אל ג׳זאר':'לבוש צנוע, מכסים כתפיים וברכיים','מנהרת הטמפלרים':'חשוך ולח, לא מתאים לקטנים רגישים'};
+// Shabbat, holidays, heat and floods for a trip in Israel: worked out from the dates, with no list to go stale
+var HEB=null;try{HEB=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long',timeZone:'UTC'})}catch(e){}
+function holidayOf(ds){if(!HEB)return null;var x=new Date(ds+'T12:00:00Z');if(isNaN(x))return null;var p={};HEB.formatToParts(x).forEach(function(q){p[q.type]=q.value});var m=p.month||'',d=+p.day;
+ if(m==='תשרי'){if(d<=2)return{n:'ראש השנה',off:1};if(d===10)return{n:'יום כיפור',off:1,all:1};if(d===15||d===22)return{n:d===15?'סוכות':'שמיני עצרת',off:1};if(d>15&&d<22)return{n:'חול המועד סוכות',busy:1}}
+ if(m==='ניסן'){if(d===15||d===21)return{n:d===15?'פסח':'שביעי של פסח',off:1};if(d>15&&d<21)return{n:'חול המועד פסח',busy:1}}
+ if(m==='סיוון'&&d===6)return{n:'שבועות',off:1};
+ if((m==='כסלו'&&d>=25)||(m==='טבת'&&d<=2))return{n:'חנוכה',busy:1};return null}
+function ilTips(){var d=D();if(d.abroad||multi())return [];var st=tripStart(),n=tripNights(),out=[],south=d.hotel&&d.hotel.la<31.7,east=d.hotel&&d.hotel.lo>35.3;
+ for(var i=0;i<=n;i++){var ds=addDays(st,i),x=new Date(ds+'T12:00:00'),w=x.getDay(),hol=holidayOf(ds),nx=holidayOf(addDays(ds,1)),lab=x.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'}),r=[];
+  if(hol&&hol.off)r.push('<b>'+hol.n+'</b>: '+(hol.all?'כמעט הכול סגור, כולל כבישים רבים. מומלץ לנוח במלון.':'חג עם שבתון. תחבורה ציבורית לא פועלת, חלק מהמסעדות והאתרים סגורים. שמורות ופארקים בדרך כלל פתוחים ועמוסים.'));
+  else if(hol&&hol.busy)r.push('<b>'+hol.n+'</b>: אתרים עמוסים מאוד ומחירי לינה גבוהים. להזמין כרטיסים ושולחנות מראש ולצאת מוקדם.');
+  else if(w===6)r.push('<b>שבת</b>: תחבורה ציבורית לא פועלת ברוב הארץ, חלק מהמסעדות והאתרים סגורים. שמורות, פארקים וחופים בדרך כלל פתוחים ועמוסים. כדאי לבדוק שעות לפני.');
+  if(!r.length&&(w===5||(nx&&nx.off)))r.push('<b>'+(w===5?'ערב שבת':'ערב חג')+'</b>: אטרקציות, שווקים ומסעדות רבים נסגרים בצהריים, ובחורף כבר סביב 15:00. לתכנן את היום בבוקר ולהגיע למלון לפני הכניסה.');
+  if(r.length)out.push([lab,r.join(' ')])}
+ var mo=+(st||'').slice(5,7);
+ if(mo>=6&&mo<=9&&(south||east))out.push(['מזג אוויר','חם מאוד בין 11:00 ל-16:00. מטיילים בבוקר, לוקחים 2 ליטר מים לאדם, כובע וקרם הגנה, ולא משאירים ילדים או חיות ברכב.']);
+ if((mo>=10||mo<=3)&&(south||east))out.push(['שיטפונות','בדרום ובמדבר לא נכנסים לנחלים כשיש גשם או התראה, גם אם השמיים בהירים במקום. לבדוק תחזית ואזהרות לפני כל מסלול נחל.']);
+ return out}
+function ilCard(){var t=ilTips();if(!t.length)return '';var hot=t.some(function(x){return /שבת|חג|פסח|סוכות|שבועות|כיפור|ראש השנה/.test(x[1])});
+ return '<details class="card fold" data-k="iltips"'+(S.op&&S.op.iltips!=null?(S.op.iltips?' open':''):(hot?' open':''))+'><summary><b>📅 שבת, חגים ומזג אוויר בטיול</b><span class="note">'+t.length+' דברים שכדאי לדעת לפי התאריכים</span></summary><ul class="iltips">'+t.map(function(x){return '<li><b>'+esc(x[0])+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul><p class="note">נבנה מהתאריכים שבחרתם. שעות פתיחה משתנות, וכדאי לבדוק באתר המקום.</p></details>'}
 function fitOf(st){if(!st.length)return null;var y=youngest(),t=0;st.forEach(function(x){var v=100;if(y<x.min)v-=40;if(x.who==='adults'&&y<6)v-=25;if(x.who==='kids'&&y>=10)v-=15;t+=v});
  var f=t/st.length;if(st.length>2&&y<5)f-=15;return Math.max(40,Math.round(f))}
 function whyOf(st){if(!st.length)return 'בלי תוכנית. בריכה, קניות או מנוחה.';var y=youngest(),r=[];
@@ -610,7 +660,7 @@ function vMoney(){var c=costs(),planned=sum(c),spent=S.exp.reduce(function(t,e){
  html+='<div class="card"><h3>סיכום הטיול</h3><p>'+esc(multi()?legNames():D().n)+', '+tripNights()+' לילות, '+p.all+' נוסעים, '+stops+' עצירות במסלול.</p><div class="sp"><span>עלות ליום</span><span class="num">'+nis(tot/(nights()+1))+'</span></div><div class="sp"><span>עלות לנוסע</span><span class="num">'+nis(tot/Math.max(1,p.all))+'</span></div>'
  +Object.keys(by).map(function(k){return '<div class="sp"><span>'+esc(k)+' בפועל</span><span class="num">'+nis(by[k])+'</span></div>'}).join('')+'</div>';
  return html+'<button class="pri" data-go="share">המשך לשיתוף הטיול</button>'}
-var EN={rome:'Rome',athens:'Athens',budapest:'Budapest',eilat:'Eilat',galil:'Tiberias',jlm:'Jerusalem'};
+var EN={rome:'Rome',athens:'Athens',budapest:'Budapest',eilat:'Eilat',galil:'Tiberias',jlm:'Jerusalem',deadsea:'Dead Sea',telaviv:'Tel Aviv',haifa:'Haifa',golan:'Golan Heights',akko:'Acre'};
 var AFF={booking:'',gyg:'',sky:''};
 var CAP={db:null,user:null,sample:null,uid:null,owner:false},REPORTS=[],APPROVED={},CLICKS=[];
 var TOPICS=['תורים','עגלה','חום','מחיר','בטיחות','גיל','אוכל','כללי'];
@@ -936,7 +986,7 @@ function vView(){var d=D(),ml=multi(),h='<div class="pass"><div style="font-fami
  days.forEach(function(day,i){var st=day.chosen.stops,it=timeline(i,st);h+='<div class="card"><div class="sp"><h3>'+dayLabel(i)+'</h3><span class="tag">'+esc(day.chosen.name)+'</span></div><div class="rail" style="border-top:0;padding-top:0">';
   it.forEach(function(x){h+='<div class="ri'+(x.from?' leg':x.stop?' main':'')+'"><span class="rt num">'+hm(x.t)+'</span><span class="rd"></span><div class="rb"><b>'+esc(x.title)+'</b>'+(x.stop&&!x.stop.own?'<a target="_blank" rel="noopener" href="'+mapPt(x.stop.la,x.stop.lo)+'">פתיחה במפה</a>':'')+'</div></div>'});h+='</div></div>'})});
  return h+'<button class="pri" data-act="viewadopt">לתכנן טיול כזה בעצמי</button>'}
-var READY=[['rome','רומא עם ילדים קטנים','4 לילות, קצב רגוע, הרבה גנים וכיכרות',4,'calm'],['rome','רומא: הקלאסיקות','4 לילות, הקולוסיאום, הוותיקן והסמטאות',4,'full'],['athens','אתונה וים','3 לילות, עיר עתיקה ויום חוף',3,'mix'],['budapest','בודפשט לכל המשפחה','4 לילות, גן חיות, שיט על הדנובה ומרחצאות',4,'mix'],['eilat','אילת: ים ומדבר','3 לילות, המצפה התת ימי, תמנע וחופים',3,'mix'],['galil','הכנרת והגליל','3 לילות, נחלים, קיאקים ותצפיות',3,'mix'],['jlm','ירושלים בסוף שבוע ארוך','2 לילות, העיר העתיקה, מוזיאונים וגן החיות',2,'mix']];
+var READY=[['rome','רומא עם ילדים קטנים','4 לילות, קצב רגוע, הרבה גנים וכיכרות',4,'calm'],['rome','רומא: הקלאסיקות','4 לילות, הקולוסיאום, הוותיקן והסמטאות',4,'full'],['athens','אתונה וים','3 לילות, עיר עתיקה ויום חוף',3,'mix'],['budapest','בודפשט לכל המשפחה','4 לילות, גן חיות, שיט על הדנובה ומרחצאות',4,'mix'],['eilat','אילת: ים ומדבר','3 לילות, המצפה התת ימי, תמנע וחופים',3,'mix'],['galil','הכנרת והגליל','3 לילות, נחלים, קיאקים ותצפיות',3,'mix'],['jlm','ירושלים בסוף שבוע ארוך','2 לילות, העיר העתיקה, מוזיאונים וגן החיות',2,'mix'],['deadsea','ים המלח ומצדה','2 לילות, מצדה, עין גדי וצפייה ממים',2,'mix'],['telaviv','תל אביב ויפו','3 לילות, חוף, יפו ומוזיאונים',3,'mix'],['haifa','חיפה והכרמל','2 לילות, גנים, מדע ומערות',2,'mix'],['golan','רמת הגולן','3 לילות, מפלים, מבצרים ותצפיות',3,'mix'],['akko','עכו וראש הנקרה','2 לילות, עיר צלבנית ומערות בים',2,'mix']];
 function readyCard(){var row=function(r){return '<div class="sp" style="align-items:center"><span><b>'+r[1]+'</b><br><span class="note">'+r[2]+'</span></span><button data-act="ready" data-i="'+READY.indexOf(r)+'">בחירה</button></div>'},mine=READY.filter(function(r){return r[0]===S.dest}),oth=READY.filter(function(r){return r[0]!==S.dest});
  return '<details class="card fold" data-k="ready"'+(S.op&&S.op.ready?' open':'')+'><summary><b>💡 מסלולים מוכנים להתחלה</b><span class="note">'+(mine.length?mine.length+' ל'+esc(D().n)+' · ':'')+READY.length+' רעיונות</span></summary><p class="note">נקודת פתיחה שנבנית מההמלצות ליעד. אחרי הבחירה אפשר לשנות כל יום.</p>'+mine.map(row).join('')+(mine.length&&oth.length?'<p class="note" style="margin-top:10px"><b>רעיונות ליעדים אחרים</b></p>':'')+oth.map(row).join('')+'</details>'}
 function viewCard(){return '<div class="card"><h3>קישור לצפייה במסלול</h3><p class="note">מי שמקבל את הקישור רואה את המסלול ויכול לבנות ממנו טיול משלו, בלי לשנות את שלכם. הקישור כולל את היעד, התאריכים, הגילים והמסלול, בלי שמות.</p>'+(S.viewUrl?'<input readonly aria-label="קישור לצפייה במסלול" value="'+esc(S.viewUrl)+'" onfocus="this.select()"><div class="row"><button class="pri grow" data-act="viewcopy">העתקת הקישור</button><a class="btn grow" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('המסלול שלנו ב'+D().n+': '+S.viewUrl)+'">שליחה ב-WhatsApp</a></div>':'')+(S.viewMsg?'<p class="note" role="status">'+esc(S.viewMsg)+'</p>':'')+'<button data-act="viewmake">'+(S.viewBusy?'יוצר קישור…':S.viewUrl?'יצירת קישור מעודכן':'יצירת קישור לצפייה')+'</button></div>'}
@@ -1232,7 +1282,7 @@ function render(keep){if(VIEW){document.body.classList.remove('welcome');documen
  document.body.classList.remove('viewing');D();var wel=!S.started;document.body.classList.toggle('welcome',wel);ev(wel?'welcome':'tab_'+S.tab);
  if(wel){document.getElementById('jr').hidden=true;document.getElementById('pass').innerHTML='';document.getElementById('main').innerHTML=vWelcome();document.getElementById('nav').innerHTML='';setTimeout(welGlobe,60);if(!keep)window.scrollTo(0,0);return}
  loadTips();loadOffers();var t=TABS.filter(function(x){return x[0]===S.tab})[0]||TABS[0],gi=0;NAV.forEach(function(g,i){if(g[1].indexOf(t[0])>=0)gi=i});if(gi===0)S.lastP=t[0];
- var jre=document.getElementById('jr');jre.hidden=false;jre.innerHTML=journeyBar(t[0]);document.getElementById('pass').innerHTML=gi===0?vPass():'';document.getElementById('main').innerHTML=newsCard()+tripTop()+(gi===3?moreBar(t[0]):'')+(t[0]==='plan'&&(S.pday==null||S.pday===-1)?doorCard():'')+t[2]()+(t[0]==='plan'&&(S.pday==null||S.pday===-1)?wordsCard()+kidsCard()+bingoCard():'')+verLine()+calHtml()+sheetHtml()+(S.busy&&S.tab==='family'?'<div class="buildbar" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><div>'+(S.building?'<b>בונים את '+esc(S.building)+'</b><span id="bstage">'+bStage()[1]+'</span><div class="bbar" role="progressbar" aria-label="התקדמות בניית היעד"><i id="bbar" style="width:'+bStage()[0]+'%"></i></div>':'<b>מחפשים את היעד</b><span>רגע אחד…</span>')+'</div></div>':'');
+ var jre=document.getElementById('jr');jre.hidden=false;jre.innerHTML=journeyBar(t[0]);document.getElementById('pass').innerHTML=gi===0?vPass():'';document.getElementById('main').innerHTML=newsCard()+tripTop()+(gi===3?moreBar(t[0]):'')+(t[0]==='plan'&&(S.pday==null||S.pday===-1)?doorCard():'')+(t[0]==='plan'&&(S.pday==null||S.pday===-1)?ilCard():'')+t[2]()+(t[0]==='plan'&&(S.pday==null||S.pday===-1)?wordsCard()+kidsCard()+bingoCard():'')+verLine()+calHtml()+sheetHtml()+(S.busy&&S.tab==='family'?'<div class="buildbar" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><div>'+(S.building?'<b>בונים את '+esc(S.building)+'</b><span id="bstage">'+bStage()[1]+'</span><div class="bbar" role="progressbar" aria-label="התקדמות בניית היעד"><i id="bbar" style="width:'+bStage()[0]+'%"></i></div>':'<b>מחפשים את היעד</b><span>רגע אחד…</span>')+'</div></div>':'');
  var nv=document.getElementById('nav');nv.className='nx';nv.innerHTML=nextBar(t[0]);
  stayAfter();save();pushSync();setTimeout(doorNudge,80);if(!keep)window.scrollTo(0,0)}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
