@@ -178,6 +178,7 @@
       '.jy-pass .trk i{position:absolute;bottom:-11px;inset-inline-start:0;width:22px;height:22px;transform:rotate(-90deg);transition:none}',
       '.jy-pass .trk i svg{display:block;width:22px;height:22px;fill:#1B4F8F}',
       '.jy-pass .trk s{position:absolute;bottom:-2px;inset-inline-start:0;height:2px;background:#FFB23F;text-decoration:none}',
+      '.jy-aph{padding:0 16px 8px}.jy-aph .im{height:132px;border-radius:12px;background:#1B4F8F center/cover}.jy-aph .cap{margin-top:6px;font:700 14px Rubik,Assistant,sans-serif;color:#0E1E33}.jy-aph .cr{margin:2px 0 0;font-size:11px;color:#6B7A8C}.jy-aph[hidden]{display:none}',
       '.jy-pass .pf{height:14px;margin:0 -2px;background:radial-gradient(circle at 0 50%,#06131D 7px,#0000 7.5px),radial-gradient(circle at 100% 50%,#06131D 7px,#0000 7.5px);position:relative}',
       '.jy-pass .pf:after{content:"";position:absolute;top:50%;inset-inline:14px;border-top:2px dashed #D9E3E5}',
       '.jy-pass .bd{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:6px 16px 4px;align-items:center}',
@@ -344,20 +345,21 @@
 
   function chips() {
     var d = J.data, h = '';
-    if (d.flight) h += '<button data-m="flight">✈️ הטיסה</button>';
+    if (d.flight) h += '<button data-m="flight">✈️ ' + (hasRet(d) ? 'הלוך' : 'הטיסה') + '</button>' + (hasRet(d) ? '<button data-m="ret">✈️ חזור</button>' : '');
     d.days.forEach(function (x, i) { h += '<button data-m="' + i + '">' + esc(x.short || ('יום ' + (i + 1))) + '</button>'; });
     var c = J.el.querySelector('.jy-chips'); c.innerHTML = h;
-    c.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; go(b.dataset.m === 'flight' ? 'flight' : +b.dataset.m); };
+    c.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; go(b.dataset.m === 'flight' || b.dataset.m === 'ret' ? b.dataset.m : +b.dataset.m); };
   }
   function markChip() {
     J.el.querySelectorAll('.jy-chips button').forEach(function (b) { var on = String(J.mode) === b.dataset.m; b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   }
 
+  function hasRet(d) { return !!(d.flight && d.flight.ret && d.flight.ret.dep); }
   function go(mode, again) {
     if (!J) return;
     if (!again && J.mode === mode) return;
     stop(); clearDay(); J.mode = mode; markChip();
-    if (mode === 'flight') flight(); else day(mode);
+    if (mode === 'flight' || mode === 'ret') { J.leg = mode === 'ret' ? 'ret' : 'out'; flight(); } else day(mode);
   }
 
   /* ---------- map layers ---------- */
@@ -395,15 +397,18 @@
 
   /* ---------- the flight ---------- */
   function flight() {
-    var d = J.data, fl = d.flight, A = TLV, B = { la: d.dest.la, lo: d.dest.lo };
-    var tz = TZ[(d.dest.code || '').toUpperCase()] || '';
-    var F = J.f = makeFlight(A, B, fl.date, fl.dep, 'Asia/Jerusalem', fl.dur > 20 ? fl.dur : 0, 'TLV', (d.dest.code || '').toUpperCase(), tz, fl), mins = F.mins, dep = F.dep;
+    var d = J.data, fl = d.flight, code = (d.dest.code || '').toUpperCase(), rt = J.leg === 'ret' && hasRet(d);
+    var tz = TZ[code] || '', DST = { la: d.dest.la, lo: d.dest.lo }, A = rt ? DST : TLV, B = rt ? TLV : DST;
+    var F = J.f = rt ? makeFlight(DST, TLV, fl.ret.date, fl.ret.dep || '18:00', tz || 'Asia/Jerusalem', fl.ret.dur > 20 ? fl.ret.dur : (fl.dur > 20 ? fl.dur : 0), code, 'TLV', tz, fl.ret.air ? fl.ret : fl)
+      : makeFlight(A, B, fl.date, fl.dep, 'Asia/Jerusalem', fl.dur > 20 ? fl.dur : 0, 'TLV', code, tz, fl), mins = F.mins, dep = F.dep;
+    F.rt = rt; F.fromN = rt ? d.dest.n : 'נתב״ג'; F.toN = rt ? 'נתב״ג' : d.dest.n; F.no = rt ? (fl.ret.no || '') : (fl.no || '');
     F.sun = sunStory(F);
-    var depIL = clock('Asia/Jerusalem', dep), arr = new Date(dep.getTime() + mins * 6e4);
+    var depIL = clock(rt && tz ? tz : 'Asia/Jerusalem', dep), arr = new Date(dep.getTime() + mins * 6e4);
     var sheet = J.el.querySelector('.jy-sheet');
     sheet.innerHTML = '<div class="jy-pass">'
-      + '<div class="hd"><span>HaniaGo · טיסה ל' + esc(d.dest.n) + (fl.no ? ' · ' + esc(fl.no) : '') + '</span><span>' + esc(dayText(dep)) + '</span></div>'
-      + '<div class="jy-rt"><div class="ap"><b>TLV</b><span>נתב״ג ' + depIL + '</span></div><div class="trk"><s></s><i>' + PLANE_SVG + '</i></div><div class="ap"><b>' + esc((d.dest.code || '').toUpperCase() || '✈') + '</b><span>' + esc(d.dest.n) + ' ' + (tz ? clock(tz, arr) : clock('Asia/Jerusalem', arr)) + '</span></div></div>'
+      + '<div class="hd"><span>HaniaGo · ' + (rt ? 'טיסת חזור' : 'טיסה ל' + esc(d.dest.n)) + (F.no ? ' · ' + esc(F.no) : '') + '</span><span>' + esc(dayText(dep)) + '</span></div>'
+      + '<div class="jy-rt"><div class="ap"><b>' + esc(F.cA || '✈') + '</b><span>' + esc(F.fromN) + ' ' + depIL + '</span></div><div class="trk"><s></s><i>' + PLANE_SVG + '</i></div><div class="ap"><b>' + esc(F.cB || '✈') + '</b><span>' + esc(F.toN) + ' ' + clock(rt ? 'Asia/Jerusalem' : (tz || 'Asia/Jerusalem'), arr) + '</span></div></div>'
+      + '<div class="jy-aph" data-aph hidden></div>'
       + (F.hub ? '<p class="sun" style="background:#E6EDF8;color:#0B5A66;margin-top:0">🛬 עצירה ב' + esc(F.hub.n) + ' (' + F.hub.code + ') בדרך. הזמן כולל את העצירה.</p>' : '')
       + '<div class="pf" aria-hidden="true"></div>'
       + '<div class="bd"><div class="jy-win" aria-hidden="true"><i class="stars"></i><i class="sunb"></i><i class="cl"></i><i class="cl"></i><i class="cl"></i><i class="gr"></i></div>'
@@ -417,13 +422,22 @@
     sheet.querySelector('[data-a="rec"]').onclick = record;
     if (ready()) {
       setData('jy-route', line(F.line));
-      var a1 = document.createElement('div'); a1.className = 'jy-apt'; a1.textContent = 'TLV'; marker(a1, [A.lo, A.la]);
+      var a1 = document.createElement('div'); a1.className = 'jy-apt'; a1.textContent = F.cA || 'TLV'; marker(a1, [A.lo, A.la]);
       if (F.hub) { var ah = document.createElement('div'); ah.className = 'jy-apt'; ah.style.background = '#fff'; ah.textContent = F.hub.code; marker(ah, [F.hub.lo, F.hub.la]); }
-      var a2 = document.createElement('div'); a2.className = 'jy-apt'; a2.textContent = (d.dest.code || '').toUpperCase() || d.dest.n; marker(a2, [B.lo, B.la]);
+      var a2 = document.createElement('div'); a2.className = 'jy-apt'; a2.textContent = F.cB || d.dest.n; marker(a2, [B.lo, B.la]);
       var b = new J.ml.LngLatBounds(); F.line.forEach(function (c) { b.extend(c); });
       J.map.setPitch(0); syncPad(); J.map.fitBounds(b, { padding: 36, maxZoom: 5, duration: REDUCE ? 0 : 1600 });
     }
-    at(0, true);
+    at(0, true); airPhoto();
+  }
+  // the airport the leg leaves from, shown on the pass before take-off (free licence, credited)
+  function airOf(rt, arrive) { var code = (J.data.dest.code || '').toUpperCase(), a = J.air || {}; return (arrive ? !rt : rt) ? a[code] : a.TLV; }
+  function airPhoto() {
+    if (!J || !J.f) return; var n = J.el.querySelector('[data-aph]'); if (!n) return;
+    var F = J.f, ph = airOf(F.rt, false);
+    if (F.p > 0 || !ph || !ph.src) { n.hidden = true; return; }
+    n.hidden = false;
+    n.innerHTML = '<div class="im" role="img" aria-label="' + esc(ph.title || F.fromN) + '" style="background-image:url(\'' + esc(ph.src) + '\')"></div><div class="cap"><b>' + (F.rt ? 'יוצאים מ' : 'יוצאים מ') + esc(ph.title || ('נמל התעופה של ' + F.fromN)) + '</b></div><p class="cr">' + creditIn(ph) + '</p>';
   }
   function dayText(date) { try { return date.toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'Asia/Jerusalem' }); } catch (e) { return ''; } }
   // sunset or sunrise seen from the window on the way, worked out from the sun over the plane
@@ -447,7 +461,8 @@
     var F = J.f; if (!F) return;
     if (F.p >= 1) F.p = 0;
     F.playing = true; F.follow = true; cancelAnimationFrame(J.raf); setPlay(true);
-    if (ready() && !REDUCE) { var c = F.pos || F.A; J.map.stop(); J.map.jumpTo({ center: [c.lo, c.la], zoom: 3.4, pitch: 30 }); }
+    var ap = J.el.querySelector('[data-aph]'); if (ap) ap.hidden = true;
+    if (ready()) J.map.stop();
     var last = performance.now();
     var tick = function (now) {
       if (!J || !F.playing) return;
@@ -484,7 +499,8 @@
     var trk = el.querySelector('.jy-pass .trk'); if (trk) { trk.querySelector('i').style.insetInlineStart = 'calc((100% - 22px) * ' + p.toFixed(4) + ')'; trk.querySelector('s').style.width = (p * 100) + '%'; }
     if (q('t')) q('t').textContent = 'בישראל ' + clock('Asia/Jerusalem', t);
     if (q('t2')) q('t2').textContent = F.tz && F.tz !== 'Asia/Jerusalem' ? 'ב' + J.data.dest.n + ' ' + clock(F.tz, t) : '';
-    if (q('d')) q('d').textContent = p <= 0 ? 'לפני ההמראה · ' + num(F.dist) + ' ק״מ, ' + dur(F.mins) : p >= 1 ? 'נחתתם ב' + J.data.dest.n + '!' : 'עוד ' + dur(F.mins * (1 - p)) + ' · ' + num(F.dist * p) + ' מתוך ' + num(F.dist) + ' ק״מ';
+    if (q('d')) q('d').textContent = p <= 0 ? 'לפני ההמראה · ' + num(F.dist) + ' ק״מ, ' + dur(F.mins) : p >= 1 ? 'נחתתם ב' + F.toN + '!' : 'עוד ' + dur(F.mins * (1 - p)) + ' · ' + num(F.dist * p) + ' מתוך ' + num(F.dist) + ' ק״מ';
+    var aph = el.querySelector('[data-aph]'); if (aph && p > 0) aph.hidden = true;
     under(p, pos, force);
     win(sunAlt(pos, t), F.under === 'ים' ? 'sea' : F.under === 'יבשה' ? 'land' : 'sea');
   }
@@ -492,8 +508,8 @@
   function under(p, pos, force) {
     var F = J.f, q = J.el.querySelector('[data-k="u"]'), now = performance.now();
     q = q || { set textContent(v) { F.uText = v; } };
-    if (p <= 0.002) { q.textContent = F.uText = 'על המסלול בנתב״ג'; return; }
-    if (p >= 1) { q.textContent = F.uText = 'על הקרקע ב' + J.data.dest.n; return; }
+    if (p <= 0.002) { q.textContent = F.uText = 'על המסלול ב' + F.fromN; return; }
+    if (p >= 1) { q.textContent = F.uText = 'על הקרקע ב' + F.toN; return; }
     if (!ready() || (!force && now - (F.uAt || 0) < 350)) { if (!ready()) q.textContent = ''; return; }
     F.uAt = now;
     try {
@@ -531,15 +547,16 @@
     w.style.setProperty('--g', 'rgb(' + g.map(function (c) { return Math.round(c * dark); }).join(',') + ')');
   }
   function land() {
-    var d = J.data, sheet = J.el.querySelector('.jy-sheet'), c = J.city;
+    var d = J.data, sheet = J.el.querySelector('.jy-sheet'), rt = !!(J.f && J.f.rt), ap = airOf(rt, true), c = ap && ap.src ? ap : J.city, home = rt ? { lo: TLV.lo, la: TLV.la } : { lo: d.hotel.lo, la: d.hotel.la };
     syncPad();
-    if (ready()) { J.map.flyTo({ center: [d.hotel.lo, d.hotel.la], zoom: 12.6, pitch: 50, bearing: -18, duration: REDUCE ? 0 : 4200, essential: true }); later(function () { ['jy-night', 'jy-route', 'jy-done', 'jy-plane'].forEach(function (id) { setData(id, EMPTY); }); clearMarkers(); }, REDUCE ? 0 : 1800); }
-    sheet.innerHTML = '<div class="jy-land"><div class="im" data-city role="img" aria-label="' + esc(d.dest.n) + '"' + (c ? ' style="background-image:url(\'' + esc(c.src) + '\')"' : '') + '></div>'
-      + '<div class="in"><h2>נחתתם ב' + esc(d.dest.n) + ' 🎉</h2>' + (d.days.length ? '<button class="jy-go" data-a="d0">ממשיכים ל' + esc(d.days[0].label || 'יום 1') + ' ›</button>' : '')
+    if (ready()) { J.map.flyTo({ center: [home.lo, home.la], zoom: 12.6, pitch: 50, bearing: -18, duration: REDUCE ? 0 : 4200, essential: true }); later(function () { ['jy-night', 'jy-route', 'jy-done', 'jy-plane'].forEach(function (id) { setData(id, EMPTY); }); clearMarkers(); }, REDUCE ? 0 : 1800); }
+    sheet.innerHTML = '<div class="jy-land"><div class="im" data-city role="img" aria-label="' + esc(rt ? 'נתב״ג' : d.dest.n) + '"' + (c ? ' style="background-image:url(\'' + esc(c.src) + '\')"' : '') + '></div>'
+      + '<div class="in"><h2>' + (rt ? 'ברוכים השבים הביתה 🏠' : 'נחתתם ב' + esc(d.dest.n) + ' 🎉') + '</h2>' + (!rt && d.days.length ? '<button class="jy-go" data-a="d0">ממשיכים ל' + esc(d.days[0].label || 'יום 1') + ' ›</button>' : '') + (!rt && hasRet(d) ? '<button class="jy-go" style="background:#1B4F8F;color:#fff" data-a="ret">✈️ טיסת החזור' + (d.flight.ret.no ? ' · ' + esc(d.flight.ret.no) : '') + '</button>' : '')
       + '<button class="jy-go" style="background:#FFB23F;color:#14202A" data-a="rec">🎬 סרטון של כל הטיול לשיתוף</button>'
       + '<button class="jy-go" style="background:#E6EDF8;color:#1B4F8F" data-a="again">לראות את הטיסה שוב</button>'
-      + '<p class="cr" data-cityc>' + (c ? creditIn(c) : '') + '</p></div></div>';
-    sheet.querySelector('[data-a="again"]').onclick = function () { go('flight', true); };
+      + '<p class="cr" data-cityc>' + (c && c.license ? creditIn(c) : '') + '</p></div></div>';
+    sheet.querySelector('[data-a="again"]').onclick = function () { go(rt ? 'ret' : 'flight', true); };
+    var rb = sheet.querySelector('[data-a="ret"]'); if (rb) rb.onclick = function () { go('ret', true); };
     sheet.querySelector('[data-a="rec"]').onclick = record;
     var d0 = sheet.querySelector('[data-a="d0"]'); if (d0) d0.onclick = function () { go(0); later(function () { tour(); }, REDUCE ? 200 : 1500); };
   }
@@ -561,7 +578,7 @@
         (j.photos || []).forEach(function (ph, k) { if (ph && b[k]) J.photos[key(b[k])] = ph; });
         if (j.city) J.city = j.city;
         if (j.air) J.air = Object.assign(J.air || {}, j.air);
-        refreshPhotos();
+        refreshPhotos(); if (J.f && J.f.p <= 0 && (J.mode === 'flight' || J.mode === 'ret')) airPhoto();
       }).catch(function () {});
     });
   }
