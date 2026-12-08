@@ -52,7 +52,7 @@ export function dueMessage(trip, now, sent = [], rainTomorrow = false) {
   const off = dayDiff(now.day, trip.date), n = Math.max(1, Math.min(14, +trip.nights || 1)), dest = String(trip.dest || 'היעד').slice(0, 40), h = now.hour;
   const out = (key, title, body, url) => (sent.includes(key) ? null : { key, title, body, url });
   if (off === -3 && h >= 10 && !trip.camOk) return out('cam', 'עוד 3 ימים ל' + dest, 'כדי שבסוף הטיול ייצא סרטון עם שמות המקומות, הפעילו שמירת מיקום בהגדרות המצלמה. ההוראות באפליקציה.', '/#camera');
-  if (off === -1 && h >= 18) return out('pre', trip.abroad ? 'מחר טסים ל' + dest : 'מחר יוצאים ל' + dest, trip.abroad && trip.booked ? 'צ׳ק אין, כרטיסי עלייה ושעת היציאה מהבית מחכים באפליקציה.' : trip.abroad ? 'ההכנות האחרונות ושעת היציאה מהבית מחכות באפליקציה. אם כבר הזמנתם טיסה, כדאי לעשות צ׳ק אין.' : 'שעת היציאה ורשימת הציוד מחכים באפליקציה.', '/#leave');
+  if (off === -1 && h >= 18) return out('pre', trip.abroad ? 'מחר טסים ל' + dest : 'מחר יוצאים ל' + dest, trip.abroad && trip.booked ? 'צ׳ק אין, כרטיסי עלייה ושעת היציאה מהבית מחכים באפליקציה.' : trip.abroad ? 'יש לכם הכנות אחרונות לטיול. שעת היציאה מהבית והדברים לארוז מחכים באפליקציה.' : 'שעת היציאה ורשימת הציוד מחכים באפליקציה.', '/#leave');
   if (off >= 0 && off < n && h >= 20) {
     const next = ((trip.days || [])[off + 1] || []).filter(Boolean).slice(0, 2);
     return out('night' + off, 'מחר ב' + dest + ', יום ' + (off + 2), (rainTomorrow ? 'צפוי גשם מחר. במסלול יש אפשרות עם יותר מקומות סגורים. ' : next.length ? 'מתחילים ב' + next.join(' ואחר כך ') + '. ' : '') + 'והתמונות של היום נשמרות בגלריה לסרטון בסוף הטיול.', '/#plan');
