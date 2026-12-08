@@ -1,5 +1,5 @@
 // Network first, so a new version shows up on the next load; the cache is only the offline fallback.
-const CACHE = 'haniago-v19';
+const CACHE = 'haniago-v20';
 const SHARED = 'haniago-shared';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/icons/icon-192.png']))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== SHARED).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
