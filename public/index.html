@@ -793,8 +793,8 @@ var DEV=(function(){var k='haniago_dev',v='';try{v=localStorage.getItem(k)||''}c
 var ADMIN='',EDUI=false;try{ADMIN=localStorage.getItem('haniago_admin')||'';if(/^\/admin\/?$/.test(location.pathname)){localStorage.setItem('haniago_edui','1');history.replaceState(null,'','/#community')}EDUI=localStorage.getItem('haniago_edui')==='1'}catch(e){}
 var TRIP='';try{TRIP=localStorage.getItem('haniago_trip')||''}catch(e){}
 (function(){var m=(location.hash||'').match(/^#join=([A-Za-z0-9_-]{24,48})$/);if(!m)return;try{history.replaceState(null,'',location.pathname)}catch(e){}if(m[1]!==TRIP&&window.confirm&&confirm('להצטרף לטיול משותף? הטיול ששמור במכשיר הזה יוחלף בטיול המשותף.')){TRIP=m[1];try{localStorage.setItem('haniago_trip',TRIP)}catch(e){}}})();
-async function api(method,path,body){var h={'x-device':DEV};if(ADMIN)h['x-admin']=ADMIN;if(TRIP)h['x-trip']=TRIP;if(body!==undefined)h['content-type']='application/json';
- var r=await fetch(path,{method:method,headers:h,body:body===undefined?undefined:(typeof body==='string'?body:JSON.stringify(body))}),j=null;try{j=await r.json()}catch(e){}
+async function api(method,path,body,ms){var h={'x-device':DEV};if(ADMIN)h['x-admin']=ADMIN;if(TRIP)h['x-trip']=TRIP;if(body!==undefined)h['content-type']='application/json';
+ var ac=ms&&window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},ms):0,r;try{r=await fetch(path,{method:method,headers:h,signal:ac?ac.signal:undefined,body:body===undefined?undefined:(typeof body==='string'?body:JSON.stringify(body))})}catch(e){if(tm)clearTimeout(tm);throw ac&&ac.signal.aborted?{error:'timeout'}:e}if(tm)clearTimeout(tm);var j=null;try{j=await r.json()}catch(e){}
  if(!r.ok)throw Object.assign({status:r.status},j||{});return j}
 CAP.db=true;CAP.uid=DEV;CAP.sample=true;
 var GROUPS=[],GDEST='',OFFERS={},ODEST='',ADM=null,FL={k:'',st:'',list:[]},RT={k:'',st:''},TRN={k:'',r:null};
@@ -967,8 +967,8 @@ async function mkDest0(h){if(S.busy)return;S.destPicked=true;var wasAb=S.abroad,
  if(h&&h.code){var have=Object.keys(DEST).filter(function(k){return DEST[k].code===h.code&&DEST[k].abroad})[0];if(have&&thin(have))old=have;else if(have){S.dest=have;S.abroad=true;S.sel={};S.newDest='';S.err2='';PLACES=[];return render()}}
  S.busy=true;S.building=q;S.bStart=Date.now();S.err2='';render(1);
  try{var body={q:q};if(h&&h.il)body.il=true;if(h&&h.code)body.code=h.code;if(h&&h.la!=null){body.la=h.la;body.lo=h.lo}
-  if(h&&h.abroad)body.abroad=true;var j=await api('POST','/api/dest',body),dd=j.dest,k=old||'c_'+Date.now();S.custom[k]=dd;DEST[k]=dd;S.abroad=!!dd.abroad;S.note2=wasAb!==S.abroad?esc(dd.n)+(S.abroad?' בחו״ל, אז עברנו לטיול בחו״ל.':' בישראל, אז עברנו לטיול בארץ.'):'';S.dest=k;S.sel={};S.newDest='';S.fDep='';S.fPrice='';S.ticketNo='';PLACES=[]}
- catch(e){S.err2=e&&e.error==='limit'?'אפשר לבנות עד 8 יעדים חדשים ביום.':e&&e.error==='unavailable'?'בניית יעדים עוד לא מחוברת בשרת.':e&&e.error==='not_found'?'לא מצאתי יעד בשם הזה. בדקו את השם, או בחרו מהרשימה.':'הבנייה של '+q+' נכשלה הפעם. נסו שוב בעוד רגע.'}
+  if(h&&h.abroad)body.abroad=true;var j=await api('POST','/api/dest',body,90000),dd=j.dest,k=old||'c_'+Date.now();S.custom[k]=dd;DEST[k]=dd;S.abroad=!!dd.abroad;S.note2=wasAb!==S.abroad?esc(dd.n)+(S.abroad?' בחו״ל, אז עברנו לטיול בחו״ל.':' בישראל, אז עברנו לטיול בארץ.'):'';S.dest=k;S.sel={};S.newDest='';S.fDep='';S.fPrice='';S.ticketNo='';PLACES=[]}
+ catch(e){S.err2=e&&e.error==='limit'?'אפשר לבנות עד 8 יעדים חדשים ביום.':e&&e.error==='unavailable'?'בניית יעדים עוד לא מחוברת בשרת.':e&&e.error==='not_found'?'לא מצאתי יעד בשם הזה. בדקו את השם, או בחרו מהרשימה.':e&&e.error==='timeout'?'הבנייה של '+q+' לוקחת יותר מדי זמן. היא ממשיכה ברקע, נסו שוב בעוד דקה ותקבלו אותה מוכנה.':'הבנייה של '+q+' נכשלה הפעם. נסו שוב בעוד רגע.'}
  S.busy=false;S.building='';render(1)}
 var GEO={},HASHTAB=0,EVS={},VIEW=null,MINE='',QDEST='';
 /* a destination asked for by a link is applied only after the saved trip has loaded, so it is not overwritten */
