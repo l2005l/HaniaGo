@@ -630,10 +630,10 @@ async function getRate(req, env) {
 }
 /* ---- the destination list, and which ones are already built ---- */
 async function getDestList(req, env) {
-  const hit = await cacheGet(env, 'destlist1'); if (hit) return json(hit);
+  const hit = await cacheGet(env, 'destlist2'); if (hit) return json(hit);
   const rows = (await env.DB.prepare('SELECT k FROM dests').all()).results || [], have = new Set(rows.map((r) => r.k));
   const out = { list: DESTLIST.map((x) => ({ n: x.n, code: x.code || '', il: x.il ? 1 : 0, key: x.key || '', ready: !!x.key || have.has(destKey(x)) })) };
-  await cachePut(env, 'destlist1', out, 30 * 60e3);
+  await cachePut(env, 'destlist2', out, 30 * 60e3);
   return json(out);
 }
 // Builds a couple of missing destinations each hour, so picking from the list is instant.

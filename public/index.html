@@ -1410,7 +1410,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
  b.addEventListener('click',function(){if(ev){ev.prompt();ev=null;b.hidden=true}else help.hidden=!help.hidden})})();
 
 /* ---- 2.2: calendar, destination list, tickets, rain, tomorrow, offline, push, camera guide ---- */
-var CAL=null,SHEET=null,DL=null,PUSHON=false;try{DL=JSON.parse(localStorage.getItem('haniago_dl')||'null');PUSHON=localStorage.getItem('haniago_push')==='1'}catch(e){}
+var CAL=null,SHEET=null,DL=null,PUSHON=false;try{DL=JSON.parse(localStorage.getItem('haniago_dl2')||'null');PUSHON=localStorage.getItem('haniago_push')==='1'}catch(e){}
 function p2(n){return ('0'+n).slice(-2)}
 function jump(id){setTimeout(function(){var el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},1600)},60)}
 function calHtml(){if(!CAL)return '';var y=+CAL.m.slice(0,4),mo=+CAL.m.slice(5,7)-1,first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate(),td=new Date();td.setHours(0,0,0,0);
@@ -1422,9 +1422,11 @@ function calHtml(){if(!CAL)return '';var y=+CAL.m.slice(0,4),mo=+CAL.m.slice(5,7
  +'<div class="sp" style="align-items:center"><button class="x" data-act="calnav" data-d="-1" aria-label="החודש הקודם">›</button><b>'+MN[mo]+' '+y+'</b><button class="x" data-act="calnav" data-d="1" aria-label="החודש הבא">‹</button></div>'
  +'<div class="calg">'+g+'</div>'+(CAL.err?'<p class="err" role="alert">'+esc(CAL.err)+'</p>':'<p class="note">לחיצה ראשונה: יציאה. לחיצה שנייה: חזרה. עד 14 לילות.</p>')
  +'<div class="row"><button class="grow" data-act="calx">ביטול</button><button class="pri grow" data-act="calok"'+(CAL.b?'':' disabled')+'>אישור</button></div></div></div>'}
-function loadDl(){if(DL&&DL.at>Date.now()-6*3600e3)return;var at=Date.now();DL=DL||{list:[],at:0};DL.at=at;api('GET','/api/destlist').then(function(j){DL={list:j.list||[],at:at};try{localStorage.setItem('haniago_dl',JSON.stringify(DL))}catch(e){}var el=document.getElementById('dl'),q=document.getElementById('nd');if(el)el.innerHTML=dlHtml(q?q.value:'')}).catch(function(){})}
+function loadDl(){if(DL&&DL.at>Date.now()-20*60e3)return;var at=Date.now();DL=DL||{list:[],at:0};DL.at=at;api('GET','/api/destlist').then(function(j){DL={list:j.list||[],at:at};try{localStorage.setItem('haniago_dl2',JSON.stringify(DL))}catch(e){}var el=document.getElementById('dl'),q=document.getElementById('nd');if(el)el.innerHTML=dlHtml(q?q.value:'')}).catch(function(){})}
 function dlItems(){var L=DL&&DL.list&&DL.list.length?DL.list:POP.map(function(p){return {n:p[0],code:p[1],il:0,ready:false}}).concat(ILP.map(function(n){return {n:n,il:1,ready:false}}));return L.filter(function(x){return !!x.il===!S.abroad})}
-function dlHtml(q){q=String(q||'').trim();var L=dlItems().map(function(x,i){return {x:x,i:i}}).filter(function(o){return !q||o.x.n.indexOf(q)>=0});L.sort(function(a,b){return a.x.n.localeCompare(b.x.n,'he')});
+function dlNorm(t,loose){t=String(t||'').replace(/[\s"'׳״\-–.,()]/g,'');return loose?t.replace(/[וי]/g,''):t}
+function dlRank(name,q,loose){var nq=dlNorm(q,loose),w=String(name).split(/[\s\-–]+/).map(function(x){return dlNorm(x,loose)}),all=dlNorm(name,loose);if(!nq)return 1;if(all.indexOf(nq)===0)return 3;if(w.some(function(x){return x.indexOf(nq)===0}))return 2;return all.indexOf(nq)>0?1:0}
+function dlHtml(q){q=String(q||'').trim();var all0=dlItems().map(function(x,i){return {x:x,i:i,r:q?dlRank(x.n,q,0):1}}),L=all0.filter(function(o){return o.r>0});if(q&&!L.length)L=all0.map(function(o){o.r=dlRank(o.x.n,q,1);return o}).filter(function(o){return o.r>0});L.sort(function(a,b){return (b.r-a.r)||a.x.n.localeCompare(b.x.n,'he')});
  var bq=q?'<button data-act="mkdest" class="'+(L.length?'':'pri')+'" style="flex-basis:100%">'+(L.length?'לא ברשימה? חיפוש ':'חיפוש ובנייה של ')+'"'+esc(q)+'"</button>':'';
  if(!L.length)return bq+'<p class="note" style="flex-basis:100%">אין ברשימה יעד בשם הזה. בלחיצה על הכפתור נבדוק למה התכוונתם ונבנה אותו.</p>';var h=bq,lt='';
  L.forEach(function(o){var f=o.x.n.charAt(0);if(!q&&f!==lt){lt=f;h+='<span class="lt">'+esc(f)+'</span>'}var on=o.x.key?S.dest===o.x.key:DEST[S.dest]&&DEST[S.dest].n===o.x.n;var bl=S.busy&&S.building===o.x.n;h+='<button data-act="dlpick" data-i="'+o.i+'" class="'+(on||bl?'on':o.x.ready?'':'nb')+'"'+(S.busy?' disabled':'')+'>'+esc(o.x.n)+(bl?' · בונים…':o.x.ready||o.x.key?'':' ⏳')+'</button>'});return h}
