@@ -343,7 +343,7 @@ details.fold>summary:focus-visible{outline:3px solid var(--sun);outline-offset:4
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
-  <div class="top"><h1 class="logo">Hania<span>Go</span></h1><span class="row" style="flex-wrap:nowrap"><button id="inst" hidden aria-label="התקנת האפליקציה">התקנה</button><button class="nt" data-act="newtrip">＋ טיול חדש</button></span></div>
+  <div class="top"><h1 class="logo">Hania<span>Go</span></h1><span class="row" style="flex-wrap:nowrap"><button id="inst" hidden aria-label="התקנת האפליקציה">התקנה</button><button class="nt" data-act="newtrip">טיול חדש</button></span></div>
   <p id="instHelp" class="demo" hidden>באייפון: פתחו את האתר ב-Safari, לחצו על כפתור השיתוף ובחרו "הוסף למסך הבית".</p>
   <p class="demo" id="beta" style="display:flex;gap:10px;align-items:center"><span style="flex:1">בטא: מחירי הטיסות אמיתיים, עלויות וזמנים ביעד הם הערכה.</span><button id="betax" aria-label="הבנתי, להסתיר" style="min-height:36px;padding:0 12px;border:0;border-radius:8px;background:rgba(0,0,0,.12);color:inherit;font:inherit;font-weight:700">הבנתי</button></p>
   <div id="jr" class="jr" hidden></div>
@@ -418,7 +418,7 @@ var HOME={tlv:['תל אביב',25,18],jlm:['ירושלים',45,28],haifa:['חי�
 var FT=[['06:10',1.25,0,0,'חברה סדירה'],['12:40',1.1,0,0,'חברה סדירה'],['19:30',1,0,0,'לואו קוסט'],['09:15',.7,1,190,'לואו קוסט'],['23:05',.6,1,320,'לואו קוסט']];
 var CURS=[['ILS','₪ שקל'],['EUR','€ יורו'],['USD','$ דולר'],['GBP','£ ליש״ט'],['HUF','פורינט'],['CZK','קורונה צ׳כית'],['PLN','זלוטי'],['RON','ליי רומני'],['BGN','לב בולגרי'],['GEL','לארי'],['TRY','לירה טורקית'],['AED','דירהם'],['THB','באט']];
 var CATS=['אוכל','קניות','אטרקציות','תחבורה','אחר'];
-function firstDest(){var a=['rome','athens','budapest'];return a[Math.floor(Math.random()*a.length)]}
+function firstDest(not){var a=['rome','athens','budapest'].filter(function(k){return k!==not});return a[Math.floor(Math.random()*a.length)]}
 var S={tab:'family',abroad:true,dest:firstDest(),fam:[{n:'',a:38},{n:'',a:36},{n:'',a:8},{n:'',a:4}],date:(function(){var d=new Date(Date.now()+30*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(),nights:4,car:false,budget:'',
  sort:'cheap',direct:false,tod:'all',flight:2,ticketNo:'',ticketCode:'',home:'tlv',mode:'car',leave:'08:00',exp:[],err:'',sel:{},custom:{},fbRate:'good',crKind:'tip'};
 try{var sv=JSON.parse(localStorage.getItem('haniago')||'null');if(sv){for(var k in sv)S[k]=sv[k];S.started=true}}catch(e){}
@@ -1362,7 +1362,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[data-par
  else if(act==='newtrip'){ev('new_trip');if(!window.confirm||confirm('להתחיל טיול חדש? היעד, התאריכים, הטיסה, המסלול והתקציב יתאפסו. בני המשפחה והיעדים שבניתם נשמרים.'+(TRIP?' הטיול משותף, והאיפוס יחול גם אצל מי שמתכנן אתכם.':''))){
   S.seen={};S.quiz=null;S.bingo=null;var td=new Date(Date.now()+30*864e5);['sel','cust','pdone','myHotel','mhOpts','planRes','pack','pnote'].forEach(function(k){S[k]=k==='sel'?{}:null});
   S.custDest='';S.planTxt='';S.planMsg='';S.pday=-1;S.fDep='';S.fBk=false;S.rBk=false;S.fPrice='';S.ticketNo='';S.ticketCode='';S.flight=0;S.wazeMin='';S.exp=[];S.budget='';S.newDest='';S.err2='';S.direct=false;S.nights=4;
-  S.legs=null;S.legI=0;S.date=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);S.abroad=true;S.dest=firstDest();S.destPicked=false;S.tab='family';try{history.replaceState(null,'','#family')}catch(x){}render()}}
+  S.legs=null;S.legI=0;S.date=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);S.abroad=true;S.dest=firstDest(S.dest);S.destPicked=false;S.tab='family';try{history.replaceState(null,'','#family')}catch(x){}loadDl();SHEET='dest';S.cands=null;S.note2='';render();setTimeout(function(){var q=document.getElementById('nd');if(q)q.focus()},80)}}
  else if(act==='say'){var L=LANGS[langOf(D())];if(L){var w=L[2][+b.dataset.i];say(w[0],L[1])}}
  else if(act==='quiz'){ev('quiz');S.quiz={k:S.dest,q:quizQs(),i:0,ok:0,a:null};render(1)}
  else if(act==='qans'){var Q=S.quiz,c=Q.q[Q.i];Q.a=+b.dataset.i;if(c[1][Q.a]===c[2])Q.ok++;render(1)}
