@@ -435,3 +435,9 @@ test('a generated destination drops repeats, same-spot places and generic stand-
   assert.equal(cleanDest({ ...mk([]), n: 'Ανκοκ' }, { il: true }), null);
   assert.equal(cleanDest({ ...mk([]), n: 'Bangkok' }, { il: true }), null);
 });
+
+test('funnelOf sums the weekly funnel steps', async () => {
+  const { funnelOf } = await import('../src/worker.js');
+  assert.deepEqual(funnelOf({ open: 10, start: 3, ready_trip: 1, demo_open: 2, day_ok: 4, view_make: 1 }, 2), { open: 10, started: 6, plan: 4, shared: 1, booking: 2 });
+  assert.deepEqual(funnelOf({}, undefined), { open: 0, started: 0, plan: 0, shared: 0, booking: 0 });
+});

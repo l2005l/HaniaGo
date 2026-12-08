@@ -151,7 +151,8 @@ async function adminQueue(req, env) {
   const clicks = (await env.DB.prepare('SELECT partner, COUNT(*) AS c FROM clicks GROUP BY partner').all()).results;
   const month = today().slice(0, 7);
   const evRows = (await env.DB.prepare("SELECT k,n FROM counters WHERE k LIKE 'ev:%'").all()).results;
-  return json({ queue, clicks, events: { week: sumEvents(evRows, 7), month: sumEvents(evRows, 30) }, usage: { google: await count(env, 'google:' + month), googleCap: +(env.GOOGLE_MONTHLY_CAP || 4500), ai: await count(env, 'ai:' + today()) } });
+  const wk = sumEvents(evRows, 7), clicksWeek = (await env.DB.prepare('SELECT COUNT(*) AS c FROM clicks WHERE ts>?').bind(Date.now() - 7 * 864e5).first()) || { c: 0 };
+  return json({ queue, clicks, funnel: funnelOf(wk, clicksWeek.c), events: { week: wk, month: sumEvents(evRows, 30) }, usage: { google: await count(env, 'google:' + month), googleCap: +(env.GOOGLE_MONTHLY_CAP || 4500), ai: await count(env, 'ai:' + today()) } });
 }
 async function adminApprove(req, env) {
   const denied = await adminGate(req, env); if (denied) return denied;
@@ -168,12 +169,16 @@ async function postClick(req, env) {
 }
 
 /* ---- anonymous usage counters: one number per event per day, no device and no trip details ---- */
-const EVENTS = ['open', 'journey_flight', 'journey_day', 'welcome', 'start', 'tab_family', 'tab_flight', 'tab_leave', 'tab_plan', 'tab_money', 'tab_share', 'tab_community', 'flight_pick', 'day_ok', 'plan_mine', 'my_hotel', 'share_in', 'together', 'from_save', 'new_trip', 'uv_day', 'uv_month', 'uv_new', 'ics', 'view_make', 'view_open', 'view_adopt', 'ready_trip', 'src_whatsapp', 'src_facebook', 'src_instagram', 'src_telegram', 'src_tiktok', 'src_google', 'src_hania360', 'src_save', 'src_page', 'src_video', 'src_other', 'video_make', 'video_share', 'push_on', 'cam_guide', 'offline_ok', 'tix_open', 'late', 'live_on', 'price_alert', 'stay_find', 'planes_open'];
+const EVENTS = ['open', 'journey_flight', 'journey_day', 'welcome', 'start', 'tab_family', 'tab_flight', 'tab_leave', 'tab_plan', 'tab_money', 'tab_share', 'tab_community', 'flight_pick', 'day_ok', 'plan_mine', 'my_hotel', 'share_in', 'together', 'from_save', 'new_trip', 'uv_day', 'uv_month', 'uv_new', 'ics', 'view_make', 'view_open', 'view_adopt', 'ready_trip', 'src_whatsapp', 'src_facebook', 'src_instagram', 'src_telegram', 'src_tiktok', 'src_google', 'src_hania360', 'src_save', 'src_page', 'src_video', 'src_other', 'video_make', 'video_share', 'push_on', 'cam_guide', 'offline_ok', 'tix_open', 'late', 'live_on', 'price_alert', 'stay_find', 'planes_open', 'demo_open', 'demo_adopt'];
 async function postEvent(req, env) {
   const b = await req.json().catch(() => null), e = str(b && b.e, 30);
   if (!EVENTS.includes(e)) return bad('event');
   await bump(env, 'ev:' + today() + ':' + e);
   return json({ ok: true });
+}
+export function funnelOf(ev, bookingClicks) {
+  const n = (k) => +(ev && ev[k]) || 0;
+  return { open: n('open'), started: n('start') + n('ready_trip') + n('demo_open'), plan: n('day_ok'), shared: n('view_make'), booking: +bookingClicks || 0 };
 }
 export function sumEvents(rows, days, now = Date.now()) {
   const from = new Date(now - (days - 1) * 864e5).toISOString().slice(0, 10), out = {};
