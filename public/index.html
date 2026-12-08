@@ -1003,12 +1003,12 @@ var VERSION='3.0',WHATSNEW=['עיצוב חדש לגמרי, בצבעי טיסת �
 var SEENV='';try{SEENV=localStorage.getItem('haniago_ver')||''}catch(e){}
 /* ---- before the trip: what to close and when; after it: how it went ---- */
 function daysTo(){var a=new Date(tripStart()+'T00:00'),n=new Date();n.setHours(0,0,0,0);var x=Math.round((a-n)/864e5);return isNaN(x)?null:x}
-function icsText(){var d=D(),lp=leavePlan(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HaniaGo//he'],z=function(t){return t.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')},
- evt=function(id,start,mins,title,desc,alarm){L.push('BEGIN:VEVENT','UID:'+id+'-'+S.date+'@go.hania360.com','DTSTAMP:'+z(new Date()),'DTSTART:'+z(start),'DTEND:'+z(new Date(start.getTime()+mins*60000)),'SUMMARY:'+title,'DESCRIPTION:'+desc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:-PT'+alarm+'M','END:VALARM','END:VEVENT')};
+function icsText(){var d=multi()?(DEST[S.legs[0].dest]||D()):D(),lp=multi()?withLeg(0,leavePlan):leavePlan(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HaniaGo//he'],z=function(t){return t.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')},
+ evt=function(id,start,mins,title,desc,alarm){L.push('BEGIN:VEVENT','UID:'+id+'-'+tripStart()+'@go.hania360.com','DTSTAMP:'+z(new Date()),'DTSTART:'+z(start),'DTEND:'+z(new Date(start.getTime()+mins*60000)),'SUMMARY:'+title,'DESCRIPTION:'+desc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:-PT'+alarm+'M','END:VALARM','END:VEVENT')};
  var day0=new Date(tripStart()+'T00:00');
  evt('prep',new Date(day0.getTime()-3*864e5+9*3600e3),30,'טיול ל'+d.n+' בעוד 3 ימים','ביטוח נסיעות\\, חבילת גלישה\\, רשימת ציוד: https://go.hania360.com/#leave',0);
  evt('video',new Date(day0.getTime()+(tripNights()+1)*864e5+11*3600e3),30,'סרטון מהטיול ל'+d.n,'סרטון קצר מהתמונות שצילמתם\\, עם המפה והמקומות: https://go.hania360.com/lab/video.html',0);
- if(d.abroad&&S.fDep&&S.fBk){var fl=new Date(S.date+'T'+S.fDep+':00');evt('checkin',new Date(fl.getTime()-24*3600e3),15,'צ׳ק אין לטיסה ל'+d.n,'צ׳ק אין באתר חברת התעופה והורדת כרטיסי העלייה למטוס',0);
+ if(d.abroad&&S.fDep&&S.fBk){var fl=new Date(tripStart()+'T'+S.fDep+':00');evt('checkin',new Date(fl.getTime()-24*3600e3),15,'צ׳ק אין לטיסה ל'+d.n,'צ׳ק אין באתר חברת התעופה והורדת כרטיסי העלייה למטוס',0);
   if(lp)evt('leave',new Date(day0.getTime()+lp.out*60000),30,'יוצאים לנתב״ג','שעת היציאה מהבית לפי HaniaGo: https://go.hania360.com/#leave',60);
   evt('flight',fl,d.dur||180,'טיסה ל'+d.n+(S.ticketNo?' '+S.ticketNo:''),'המראה ב-'+S.fDep,180)}
  if(d.abroad&&S.rDep&&S.rBk){var rf=new Date(addDays(tripStart(),tripNights())+'T'+S.rDep+':00');evt('return',rf,180,'טיסה חזרה הביתה'+(S.rNo?' '+S.rNo:''),'המראה ב-'+S.rDep+'. יוצאים לשדה בערך 4 שעות לפני',240)}
