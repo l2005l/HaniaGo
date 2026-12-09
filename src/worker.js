@@ -142,6 +142,14 @@ async function postReport(req, env) {
     .bind(id, d, dest, place, r.kind, r.topic, r.text, r.minAge, r.maxAge, src, str(b.srcName, 80), Date.now()).run();
   return json({ ok: true, kind: r.kind, topic: r.topic, text: r.text });
 }
+// Public totals only (no people, no keys): lets the Hania360 usage page show HaniaGo too.
+async function pulse(req, env) {
+  const rows = (await env.DB.prepare("SELECT k,n FROM counters WHERE k LIKE 'ev:%'").all()).results;
+  const day = sumEvents(rows, 1), wk = sumEvents(rows, 7);
+  const c7 = (await env.DB.prepare('SELECT COUNT(*) AS c FROM clicks WHERE ts>?').bind(Date.now() - 7 * 864e5).first()) || { c: 0 };
+  const pick = (o) => ({ open: o.open || 0, visitors: o.uv_day || 0, demo: o.demo_open || 0, trips: (o.ready_trip || 0) + (o.new_trip || 0), facebook: o.src_facebook || 0 });
+  return json({ today: pick(day), week: pick(wk), bookingClicksWeek: c7.c }, 200, { 'cache-control': 'public, max-age=120', 'access-control-allow-origin': 'https://hania360.com' });
+}
 async function adminQueue(req, env) {
   const denied = await adminGate(req, env); if (denied) return denied;
   const { results } = await env.DB.prepare("SELECT * FROM reports WHERE status='' ORDER BY ts DESC LIMIT 500").all();
@@ -550,7 +558,7 @@ const ROUTES = {
   'GET /api/account': getAccount, 'POST /api/account/link': linkAccount, 'POST /api/account/unlink': unlinkAccount,
   'GET /api/account/summary': accountSummary, 'OPTIONS /api/account/summary': summaryPreflight,
   'GET /api/trip': getTrip, 'PUT /api/trip': putTrip, 'POST /api/share': postShare, 'GET /api/share': getShare, 'GET /api/reports': getReports, 'POST /api/reports': postReport,
-  'GET /api/admin/queue': adminQueue, 'POST /api/admin/approve': adminApprove, 'POST /api/click': postClick, 'POST /api/ev': postEvent,
+  'GET /api/pulse': pulse, 'GET /api/admin/queue': adminQueue, 'POST /api/admin/approve': adminApprove, 'POST /api/click': postClick, 'POST /api/ev': postEvent,
   'POST /api/stay': (req, env) => postStay(req, env, { askJson, cacheGet, cachePut, bump, json, bad }), 'GET /api/rate': getRate, 'GET /api/flights': getFlights, 'GET /api/route': getRoute, 'GET /api/train': getTrain, 'POST /api/dest': postDest, 'GET /api/places': getPlaces, 'GET /api/offers': getOffers, 'GET /api/geo': getGeo, 'GET /api/destlist': getDestList, 'GET /api/resolve': getResolve, 'GET /api/push/key': pushKey, 'POST /api/push/sub': pushSub, 'POST /api/push/unsub': pushUnsub, 'POST /api/push/msg': pushMsg, 'POST /api/push/test': pushTest, 'GET /api/where': getWhere, 'GET /api/weather': getWeather, 'GET /api/fx': getFx, 'POST /api/notes': postNotes,
   'GET /api/alerts': listAlerts, 'POST /api/alerts': (req, env) => createAlert(req, env), 'POST /api/alerts/delete': deleteAlert, 'POST /api/alerts/endpoint': syncEndpoint,
 };
