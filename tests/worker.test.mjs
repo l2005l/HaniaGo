@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { dueMessage, ilNow, vapidHeader, okEndpoint, cleanTrip } from '../src/push.js';
-import worker, { groupReports, mapFlights, matchOffers, cleanDest, looseJson, mapPlaces, cleanNotes, mapGeo, parseMapLink, mapTrain, mapWeather, tripKey, mapSpecial, sumEvents, placeName, coordsInPage, mapWhere, prebuild, runReminders, mapNomCity } from '../src/worker.js';
+import worker, { groupReports, mapFlights, matchOffers, cleanDest, looseJson, mapPlaces, cleanNotes, mapGeo, parseMapLink, mapTrain, mapWeather, tripKey, mapSpecial, sumEvents, placeName, coordsInPage, mapWhere, prebuild, runReminders, mapNomCity, nightBuild, budgetAlert } from '../src/worker.js';
 
 function fakeD1() {
   const db = new DatabaseSync(':memory:');
@@ -440,4 +440,53 @@ test('funnelOf sums the weekly funnel steps', async () => {
   const { funnelOf } = await import('../src/worker.js');
   assert.deepEqual(funnelOf({ open: 10, start: 3, ready_trip: 1, demo_open: 2, day_ok: 4, view_make: 1 }, 2), { open: 10, started: 6, plan: 4, shared: 1, booking: 2 });
   assert.deepEqual(funnelOf({}, undefined), { open: 0, started: 0, plan: 0, shared: 0, booking: 0 });
+});
+
+test('AI budgets: people and the night job never share one, and a full day queues the request for the night', async () => {
+  let asked = 0;
+  const reply = { response: JSON.stringify({ n: 'קהיר', en: 'Cairo', at: [1, 2, 3].map((i) => ({ n: 'מקום ' + i, la: 30 + i / 100, lo: 31.2, who: 'all' })) }) };
+  const env = { DB: fakeD1(), AI_DAILY_CAP: '2', AI_BG_CAP: '3', AI: { run: async () => { asked++; return reply; } } };
+  const dev = '11111111-1111-1111-1111-111111111111';
+  const day = new Date().toISOString().slice(0, 10);
+  env.DB.raw.prepare('INSERT INTO counters (k,n) VALUES (?,?)').run('ai:' + day, 2);
+  const r = await call(env, 'POST', '/api/dest', { body: { q: 'קהיר', code: 'CAI' }, device: dev });
+  assert.equal(r.status, 503); assert.equal((await r.json()).error, 'busy'); assert.equal(asked, 0, 'no paid call past the cap');
+  assert.ok(env.DB.raw.prepare("SELECT 1 FROM cache WHERE k='wantq:code:CAI'").get(), 'queued for the night');
+  assert.equal(await prebuild(env, 1), 1, 'the night job has its own budget'); assert.equal(asked, 1);
+  assert.equal(JSON.parse(env.DB.raw.prepare("SELECT json FROM dests WHERE k='code:CAI'").get().json).n, 'קהיר');
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS c FROM cache WHERE k LIKE 'wantq:%'").get().c, 0);
+  const again = await call(env, 'POST', '/api/dest', { body: { q: 'קהיר', code: 'CAI' }, device: dev });
+  assert.equal((await again.json()).dest.n, 'קהיר', 'ready the next time, at no cost');
+  // the night job stops at its own cap
+  env.DB.raw.prepare("UPDATE counters SET n=3 WHERE k=?").run('aibg:' + day);
+  const before = asked; assert.equal(await prebuild(env, 4), 0); assert.equal(asked, before);
+});
+
+test('the night job runs only at night, skips after a busy day, and gives up on a place after three misses', async () => {
+  let asked = 0;
+  const env = { DB: fakeD1(), AI_DAILY_CAP: '100', AI_BG_CAP: '100', AI: { run: async () => { asked++; return { response: '{}' }; } } };
+  assert.equal(await nightBuild(env, Date.parse('2026-12-10T10:00:00Z')), 0, 'noon in Israel'); assert.equal(asked, 0);
+  env.DB.raw.prepare('INSERT INTO counters (k,n) VALUES (?,?)').run('ai:2026-12-09', 90);
+  assert.equal(await nightBuild(env, Date.parse('2026-12-10T01:00:00Z')), 0, 'yesterday was busy'); assert.equal(asked, 0);
+  env.DB.raw.prepare("UPDATE counters SET n=10 WHERE k='ai:2026-12-09'").run();
+  for (let i = 0; i < 4; i++) await prebuild(env, 1);
+  const first = env.DB.raw.prepare("SELECT n FROM counters WHERE k LIKE 'bfail:%' ORDER BY k LIMIT 1").get();
+  assert.ok(first && first.n <= 3, 'counted misses');
+  const keys = env.DB.raw.prepare("SELECT k,n FROM counters WHERE k LIKE 'bfail:%'").all();
+  assert.ok(keys.every((x) => x.n <= 3), 'no place tried more than three times');
+});
+
+test('the editor phone is told once a day when people pass 80% of the budget', async () => {
+  const real = globalThis.fetch; let woke = 0; globalThis.fetch = async () => { woke++; return new Response('', { status: 201 }); };
+  try {
+    const env = { DB: fakeD1(), AI_DAILY_CAP: '10' }, ep = 'https://fcm.googleapis.com/fcm/send/abc';
+    env.DB.raw.prepare("INSERT INTO kv (k,v) VALUES ('admin_push',?)").run(ep);
+    const now = Date.parse('2026-12-10T12:00:00Z');
+    env.DB.raw.prepare('INSERT INTO counters (k,n) VALUES (?,?)').run('ai:2026-12-10', 5);
+    assert.equal(await budgetAlert(env, now), false);
+    env.DB.raw.prepare("UPDATE counters SET n=8 WHERE k='ai:2026-12-10'").run();
+    assert.equal(await budgetAlert(env, now), true); assert.equal(await budgetAlert(env, now), false, 'once a day'); assert.equal(woke, 1);
+    const m = await (await call(env, 'POST', '/api/push/msg', { body: { endpoint: ep } })).json();
+    assert.match(m.title, /מכסת ה-AI/);
+  } finally { globalThis.fetch = real; }
 });
