@@ -41,6 +41,7 @@ async function count(env, k) { const r = await env.DB.prepare('SELECT n FROM cou
 async function cacheGet(env, k) { const r = await env.DB.prepare('SELECT v FROM cache WHERE k=? AND exp>?').bind(k, Date.now()).first(); return r ? JSON.parse(r.v) : null; }
 async function cachePut(env, k, v, ttlMs) { await env.DB.prepare('INSERT INTO cache (k,v,exp) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v,exp=excluded.exp').bind(k, JSON.stringify(v), Date.now() + ttlMs).run(); }
 const today = () => new Date().toISOString().slice(0, 10);
+const plain = (r) => (r && r.busy ? null : r);
 
 // Models sometimes wrap the object in prose or a code fence; take the outermost braces.
 export function looseJson(r) {
@@ -51,10 +52,13 @@ export function looseJson(r) {
   if (a < 0 || b <= a) return null;
   try { return JSON.parse(r.slice(a, b + 1)); } catch { return null; }
 }
-async function askJson(env, system, input) {
+// AI budgets per UTC day: people asking now ('ai:') and the night job ('aibg:') never share one.
+const AI_CAP = (env) => +(env.AI_DAILY_CAP || 300), BG_CAP = (env) => +(env.AI_BG_CAP || 40);
+const BUSY = { busy: true };
+async function askJson(env, system, input, bg = false) {
   if (!env.AI) return null;
-  const used = await bump(env, 'ai:' + today());
-  if (used > +(env.AI_DAILY_CAP || 300)) return null;
+  const used = await bump(env, (bg ? 'aibg:' : 'ai:') + today());
+  if (used > (bg ? BG_CAP(env) : AI_CAP(env))) return BUSY;
   const messages = [{ role: 'system', content: system + '\nReply with one JSON object only.' }, { role: 'user', content: input }];
   const text = (out) => out && (out.response ?? (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content));
   try {
@@ -130,7 +134,7 @@ async function postReport(req, env) {
   if (recent && recent.c >= 5) return json({ error: 'limit' }, 429);
   const r = { kind: b.kind === 'warn' ? 'warn' : 'tip', topic: 'כללי', text: raw.slice(0, 160), minAge: null, maxAge: null };
   if (src === 'family') {
-    const j = await askJson(env, EXTRACT, JSON.stringify({ place, rating: str(b.rating, 10), feedback: raw }));
+    const j = plain(await askJson(env, EXTRACT, JSON.stringify({ place, rating: str(b.rating, 10), feedback: raw })));
     if (j && j.skip) return json({ error: 'skip' }, 422);
     if (j && (j.kind === 'tip' || j.kind === 'warn') && typeof j.text === 'string' && j.text.trim()) {
       r.kind = j.kind; r.text = j.text.trim().slice(0, 160); r.topic = TOPICS.includes(j.topic) ? j.topic : 'כללי';
@@ -158,9 +162,10 @@ async function adminQueue(req, env) {
   const queue = Object.values(g).filter((o) => o.devices.size < 2).map((o) => ({ ids: o.ids, dest: o.r.dest, place: o.r.place, kind: o.r.kind, topic: o.r.topic, text: o.r.text, src: o.r.src, srcName: o.r.src_name }));
   const clicks = (await env.DB.prepare('SELECT partner, COUNT(*) AS c FROM clicks GROUP BY partner').all()).results;
   const month = today().slice(0, 7);
+  const aiUse = { user: await count(env, 'ai:' + today()), cap: AI_CAP(env), bg: await count(env, 'aibg:' + today()), bgCap: BG_CAP(env), waiting: ((await env.DB.prepare("SELECT COUNT(*) AS c FROM cache WHERE k LIKE 'wantq:%' AND exp>?").bind(Date.now()).first()) || { c: 0 }).c };
   const evRows = (await env.DB.prepare("SELECT k,n FROM counters WHERE k LIKE 'ev:%'").all()).results;
   const wk = sumEvents(evRows, 7), clicksWeek = (await env.DB.prepare('SELECT COUNT(*) AS c FROM clicks WHERE ts>?').bind(Date.now() - 7 * 864e5).first()) || { c: 0 };
-  return json({ queue, clicks, funnel: funnelOf(wk, clicksWeek.c), events: { week: wk, month: sumEvents(evRows, 30) }, usage: { google: await count(env, 'google:' + month), googleCap: +(env.GOOGLE_MONTHLY_CAP || 4500), ai: await count(env, 'ai:' + today()) } });
+  return json({ queue, clicks, funnel: funnelOf(wk, clicksWeek.c), events: { week: wk, month: sumEvents(evRows, 30) }, usage: { google: await count(env, 'google:' + month), googleCap: +(env.GOOGLE_MONTHLY_CAP || 4500), ai: aiUse.user, aiUse } });
 }
 async function adminApprove(req, env) {
   const denied = await adminGate(req, env); if (denied) return denied;
@@ -358,7 +363,8 @@ async function postDest(req, env, url, ctx) {
   // the build goes on in the background even if the phone gives up waiting, so a retry finds the finished record
   const work = (async () => {
     const t0 = Date.now(); let raw = null, dest = null;
-    for (let i = 0; i < 2 && !dest; i++) { if (i && Date.now() - t0 > 30000) break; raw = await askJson(env, MKDEST, input); if (raw && raw.error) break; dest = cleanDest(raw, hint); }
+    for (let i = 0; i < 2 && !dest; i++) { if (i && Date.now() - t0 > 30000) break; raw = await askJson(env, MKDEST, input); if (raw && (raw.error || raw.busy)) break; dest = cleanDest(raw, hint); }
+    if (raw && raw.busy) { await cachePut(env, 'wantq:' + k, { k, q, hint, input }, 4 * DAY); return { busy: true }; }
     if (!dest) return { raw };
     if (/[\u0590-\u05FF]/.test(q)) dest.n = q.slice(0, 60); else if (code && HEBN[code]) dest.n = HEBN[code];
     await env.DB.prepare('INSERT OR REPLACE INTO dests (k,json,ts) VALUES (?,?,?)').bind(k, JSON.stringify(dest), Date.now()).run();
@@ -366,6 +372,7 @@ async function postDest(req, env, url, ctx) {
   })();
   if (ctx && ctx.waitUntil) ctx.waitUntil(work.catch(() => {}));
   const res = await work;
+  if (res.busy) return json({ error: 'busy' }, 503);
   if (!res.dest) return prev ? json({ dest: prev }) : json({ error: res.raw && res.raw.error ? 'not_found' : 'build_failed' }, 422);
   return json({ dest: res.dest });
 }
@@ -550,7 +557,7 @@ async function postNotes(req, env) {
   const input = JSON.stringify({ destination: str(b.dest, 60), month: Math.max(1, Math.min(12, +b.month || 1)), ages, places: names });
   const k = 'nt:' + hash(input) + ':' + input.length, hit = await cacheGet(env, k); if (hit) return json(hit);
   if (await bump(env, 'notes:' + d + ':' + today()) > 12) return json({ notes: cleanNotes(null, names), limited: true });
-  const out = { notes: cleanNotes(await askJson(env, NOTES, input), names) };
+  const out = { notes: cleanNotes(plain(await askJson(env, NOTES, input)), names) };
   if (out.notes.some((x) => x.note)) await cachePut(env, k, out, 30 * 864e5);
   return json(out);
 }
@@ -617,7 +624,7 @@ async function getResolve(req, env, url) {
   if (await bump(env, 'geo:' + today()) > 2000) return json({ cands: [], reason: 'limit' });
   let cands = await candFrom(q, ''), guessed = false;
   if (!cands.length) {
-    const ai = await askJson(env, FIXNAME, JSON.stringify({ typed: q }));
+    const ai = plain(await askJson(env, FIXNAME, JSON.stringify({ typed: q })));
     for (const c of ((ai && Array.isArray(ai.cands)) ? ai.cands : []).slice(0, 3)) {
       const got = await candFrom(str(c.he || c.en, 60), str(c.en, 60));
       for (const g of got) if (!cands.some((o) => o.n === g.n && o.code === g.code)) cands.push(g);
@@ -650,35 +657,75 @@ async function getDestList(req, env) {
   return json(out);
 }
 // Builds a couple of missing destinations each hour, so picking from the list is instant.
+const FAIL_MAX = 3;
+async function failed(env, k) { return (await count(env, 'bfail:' + k)) >= FAIL_MAX; }
+async function buildBg(env, input, hint) {
+  let dest = null, raw = null;
+  for (let i = 0; i < 2 && !dest; i++) { raw = await askJson(env, MKDEST, input, true); if (raw && (raw.error || raw.busy)) break; dest = cleanDest(raw, hint); }
+  return { dest, busy: !!(raw && raw.busy) };
+}
 export async function prebuild(env, max = 2) {
   if (!env.AI) return 0;
   let built = 0;
+  // what people asked for when the day's budget was used up
+  const want = (await env.DB.prepare("SELECT k,v FROM cache WHERE k LIKE 'wantq:%' AND exp>? LIMIT 10").bind(Date.now()).all()).results || [];
+  for (const row of want) {
+    if (built >= max) return built;
+    const w = JSON.parse(row.v);
+    if (await failed(env, w.k) || await env.DB.prepare('SELECT 1 AS y FROM dests WHERE k=?').bind(w.k).first()) { await env.DB.prepare('DELETE FROM cache WHERE k=?').bind(row.k).run(); continue; }
+    const r = await buildBg(env, w.input, w.hint); if (r.busy) return built;
+    built++;
+    if (r.dest) {
+      if (/[\u0590-\u05FF]/.test(w.q)) r.dest.n = w.q.slice(0, 60); else if (w.hint.code && HEBN[w.hint.code]) r.dest.n = HEBN[w.hint.code];
+      await env.DB.prepare('INSERT OR REPLACE INTO dests (k,json,ts) VALUES (?,?,?)').bind(w.k, JSON.stringify(r.dest), Date.now()).run();
+      await env.DB.prepare('DELETE FROM cache WHERE k=?').bind(row.k).run();
+    } else await bump(env, 'bfail:' + w.k);
+  }
   for (const x of DESTLIST) {
-    if (built >= max) break;
+    if (built >= max) return built;
     if (x.key) continue;
     const k = destKey(x);
-    if (await env.DB.prepare('SELECT 1 AS y FROM dests WHERE k=?').bind(k).first()) continue;
-    const hint = { code: x.code || '', il: !!x.il }, input = JSON.stringify({ place: x.n, country: x.il ? 'Israel' : undefined, iata: x.code || undefined });
-    let dest = null;
-    for (let i = 0; i < 2 && !dest; i++) { const raw = await askJson(env, MKDEST, input); if (raw && raw.error) break; dest = cleanDest(raw, hint); }
+    if (await failed(env, k) || await env.DB.prepare('SELECT 1 AS y FROM dests WHERE k=?').bind(k).first()) continue;
+    const r = await buildBg(env, JSON.stringify({ place: x.n, country: x.il ? 'Israel' : undefined, iata: x.code || undefined }), { code: x.code || '', il: !!x.il });
+    if (r.busy) return built;
     built++;
-    if (dest) await env.DB.prepare('INSERT OR REPLACE INTO dests (k,json,ts) VALUES (?,?,?)').bind(k, JSON.stringify(dest), Date.now()).run();
+    if (r.dest) await env.DB.prepare('INSERT OR REPLACE INTO dests (k,json,ts) VALUES (?,?,?)').bind(k, JSON.stringify(r.dest), Date.now()).run();
+    else await bump(env, 'bfail:' + k);
   }
-  // then the records made by the earlier, looser builder: rebuilt one at a time, and kept as they are if the new one does not pass
-  const stale = (await env.DB.prepare("SELECT k,json FROM dests WHERE COALESCE(json_extract(json,'$.v'),0) < 3 ORDER BY ts ASC LIMIT 4").all()).results || [];
+  // then the records made by the earlier, looser builder; one that fails three times is left as it is
+  const stale = (await env.DB.prepare("SELECT k,json FROM dests WHERE COALESCE(json_extract(json,'$.v'),0) < 3 ORDER BY ts ASC LIMIT 30").all()).results || [];
   for (const row of stale) {
     if (built >= max) break;
+    if (await failed(env, row.k)) continue;
     let old = null; try { old = JSON.parse(row.json); } catch (e) { continue; }
     if (!old || !old.ai) continue;
-    const il = row.k.startsWith('il:'), code = row.k.startsWith('code:') ? row.k.slice(5) : '', hint = { code, il }, input = JSON.stringify({ place: HEBN[code] || old.n, country: il ? 'Israel' : undefined, iata: code || undefined });
-    let dest = null;
-    for (let i = 0; i < 2 && !dest; i++) { const raw = await askJson(env, MKDEST, input); if (raw && raw.error) break; dest = cleanDest(raw, hint); }
+    const il = row.k.startsWith('il:'), code = row.k.startsWith('code:') ? row.k.slice(5) : '';
+    const r = await buildBg(env, JSON.stringify({ place: HEBN[code] || old.n, country: il ? 'Israel' : undefined, iata: code || undefined }), { code, il });
+    if (r.busy) break;
     built++;
-    // a pass moves the row forward; a miss only touches the time, so the next hour tries another one
-    if (dest) await env.DB.prepare('INSERT OR REPLACE INTO dests (k,json,ts) VALUES (?,?,?)').bind(row.k, JSON.stringify(dest), Date.now()).run();
-    else await env.DB.prepare('UPDATE dests SET ts=? WHERE k=?').bind(Date.now(), row.k).run();
+    if (r.dest) await env.DB.prepare('INSERT OR REPLACE INTO dests (k,json,ts) VALUES (?,?,?)').bind(row.k, JSON.stringify(r.dest), Date.now()).run();
+    else { await bump(env, 'bfail:' + row.k); await env.DB.prepare('UPDATE dests SET ts=? WHERE k=?').bind(Date.now(), row.k).run(); }
   }
   return built;
+}
+
+// The night job runs 02:00-05:59 Israel time, and not after a day when people used most of their budget.
+export async function nightBuild(env, now = Date.now()) {
+  const h = ilNow(now).hour; if (h < 2 || h > 5) return 0;
+  const y = new Date(now - DAY).toISOString().slice(0, 10);
+  if ((await count(env, 'ai:' + y)) > 0.7 * AI_CAP(env)) return 0;
+  return prebuild(env, 4);
+}
+
+// Once a day, when people pass 80% of their AI budget, the editor's phone is told.
+export async function budgetAlert(env, now = Date.now()) {
+  const d = new Date(now).toISOString().slice(0, 10), used = await count(env, 'ai:' + d);
+  if (used < 0.8 * AI_CAP(env)) return false;
+  const row = await env.DB.prepare("SELECT v FROM kv WHERE k='admin_push'").first(); if (!row) return false;
+  if ((await bump(env, 'aialert:' + d)) > 1) return false;
+  await env.DB.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES ('admin_msg',?)").bind(JSON.stringify({ d, title: 'HaniaGo: מכסת ה-AI כמעט נגמרה', body: 'היום נוצלו ' + used + ' מתוך ' + AI_CAP(env) + ' בניות. מה שמעבר לזה נכנס לתור של הלילה. אם זה קורה הרבה, כדאי להגדיל את AI_DAILY_CAP.', url: '/admin' })).run();
+  await wake(env, row.v);
+  return true;
 }
 
 /* ---- push reminders ---- */
@@ -687,6 +734,7 @@ async function pushSub(req, env) {
   const b = await req.json().catch(() => null), ep = b && b.sub && b.sub.endpoint, trip = cleanTrip(b && b.trip);
   if (!okEndpoint(ep) || !trip) return bad('sub');
   const id = await subId(ep);
+  if (env.ADMIN_KEY && req.headers.get('x-admin') === env.ADMIN_KEY) await env.DB.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES ('admin_push',?)").bind(ep).run();
   await env.DB.prepare('INSERT INTO push_subs (id,endpoint,trip,sent,msg,ts) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET trip=excluded.trip, ts=excluded.ts, sent=CASE WHEN json_extract(push_subs.trip, \'$.date\')=json_extract(excluded.trip, \'$.date\') THEN push_subs.sent ELSE \'[]\' END')
     .bind(id, ep, JSON.stringify(trip), '[]', '', Date.now()).run();
   return json({ ok: true });
@@ -699,6 +747,8 @@ async function pushUnsub(req, env) {
 async function pushMsg(req, env) {
   const b = await req.json().catch(() => null), ep = b && b.endpoint; if (!okEndpoint(ep)) return bad('sub');
   const al = await takeAlertMessage(env, ep); if (al) return json(al);
+  const ad = await env.DB.prepare("SELECT v FROM kv WHERE k='admin_push'").first();
+  if (ad && ad.v === ep) { const m = await env.DB.prepare("SELECT v FROM kv WHERE k='admin_msg'").first(); if (m) { await env.DB.prepare("DELETE FROM kv WHERE k='admin_msg'").run(); const o = JSON.parse(m.v); return json({ title: o.title, body: o.body, url: o.url }); } }
   const r = await env.DB.prepare('SELECT msg FROM push_subs WHERE id=?').bind(await subId(ep)).first();
   const m = r && r.msg ? JSON.parse(r.msg) : null;
   return json(m ? { title: m.title, body: m.body, url: m.url } : { title: 'HaniaGo', body: 'יש עדכון לטיול שלכם.', url: '/' });
@@ -750,7 +800,7 @@ async function shareInFallback(req) {
 }
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(Promise.allSettled([runReminders(env), prebuild(env, 4), runAlerts(env)]));
+    ctx.waitUntil(Promise.allSettled([runReminders(env), nightBuild(env), runAlerts(env), budgetAlert(env)]));
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
