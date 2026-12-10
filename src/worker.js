@@ -566,7 +566,7 @@ const ROUTES = {
   'GET /api/account/summary': accountSummary, 'OPTIONS /api/account/summary': summaryPreflight,
   'GET /api/trip': getTrip, 'PUT /api/trip': putTrip, 'POST /api/share': postShare, 'GET /api/share': getShare, 'GET /api/reports': getReports, 'POST /api/reports': postReport,
   'GET /api/pulse': pulse, 'GET /api/admin/queue': adminQueue, 'POST /api/admin/approve': adminApprove, 'POST /api/click': postClick, 'POST /api/ev': postEvent,
-  'POST /api/stay': (req, env) => postStay(req, env, { askJson, cacheGet, cachePut, bump, json, bad }), 'GET /api/rate': getRate, 'GET /api/flights': getFlights, 'GET /api/route': getRoute, 'GET /api/train': getTrain, 'POST /api/dest': postDest, 'GET /api/places': getPlaces, 'GET /api/offers': getOffers, 'GET /api/geo': getGeo, 'GET /api/destlist': getDestList, 'GET /api/resolve': getResolve, 'GET /api/push/key': pushKey, 'POST /api/push/sub': pushSub, 'POST /api/push/unsub': pushUnsub, 'POST /api/push/msg': pushMsg, 'POST /api/push/test': pushTest, 'GET /api/where': getWhere, 'GET /api/weather': getWeather, 'GET /api/fx': getFx, 'POST /api/notes': postNotes,
+  'POST /api/stay': (req, env) => postStay(req, env, { askJson, cacheGet, cachePut, bump, json, bad }), 'GET /api/rate': getRate, 'GET /api/flights': getFlights, 'GET /api/route': getRoute, 'GET /api/train': getTrain, 'POST /api/dest': postDest, 'GET /api/places': getPlaces, 'GET /api/offers': getOffers, 'GET /api/geo': getGeo, 'GET /api/destlist': getDestList, 'GET /api/resolve': getResolve, 'GET /api/push/key': pushKey, 'POST /api/push/sub': pushSub, 'POST /api/push/admin': pushAdmin, 'POST /api/push/unsub': pushUnsub, 'POST /api/push/msg': pushMsg, 'POST /api/push/test': pushTest, 'GET /api/where': getWhere, 'GET /api/weather': getWeather, 'GET /api/fx': getFx, 'POST /api/notes': postNotes,
   'GET /api/alerts': listAlerts, 'POST /api/alerts': (req, env) => createAlert(req, env), 'POST /api/alerts/delete': deleteAlert, 'POST /api/alerts/endpoint': syncEndpoint,
 };
 export { NOTES };
@@ -737,6 +737,14 @@ async function pushSub(req, env) {
   if (env.ADMIN_KEY && req.headers.get('x-admin') === env.ADMIN_KEY) await env.DB.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES ('admin_push',?)").bind(ep).run();
   await env.DB.prepare('INSERT INTO push_subs (id,endpoint,trip,sent,msg,ts) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET trip=excluded.trip, ts=excluded.ts, sent=CASE WHEN json_extract(push_subs.trip, \'$.date\')=json_extract(excluded.trip, \'$.date\') THEN push_subs.sent ELSE \'[]\' END')
     .bind(id, ep, JSON.stringify(trip), '[]', '', Date.now()).run();
+  return json({ ok: true });
+}
+// The editor's phone, for the daily AI budget warning. Needs the editor key, not a trip.
+async function pushAdmin(req, env) {
+  const denied = await adminGate(req, env); if (denied) return denied;
+  const b = await req.json().catch(() => null), ep = b && b.endpoint; if (!okEndpoint(ep)) return bad('sub');
+  await env.DB.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES ('admin_push',?)").bind(ep).run();
+  if (b.test) { await env.DB.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES ('admin_msg',?)").bind(JSON.stringify({ title: 'התראות העורך פועלות', body: 'כשהמשתמשים יעברו 80% ממכסת ה-AI היומית, תגיע לכאן התראה.', url: '/admin' })).run(); await wake(env, ep); }
   return json({ ok: true });
 }
 async function pushUnsub(req, env) {

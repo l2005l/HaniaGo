@@ -490,3 +490,14 @@ test('the editor phone is told once a day when people pass 80% of the budget', a
     assert.match(m.title, /מכסת ה-AI/);
   } finally { globalThis.fetch = real; }
 });
+
+test('the editor phone signs up for the budget warning with the editor key only', async () => {
+  const real = globalThis.fetch; let woke = 0; globalThis.fetch = async () => { woke++; return new Response('', { status: 201 }); };
+  try {
+    const env = { DB: fakeD1(), ADMIN_KEY: 'k'.repeat(20) }, ep = 'https://fcm.googleapis.com/fcm/send/xyz';
+    assert.equal((await call(env, 'POST', '/api/push/admin', { body: { endpoint: ep } })).status, 403);
+    assert.equal((await call(env, 'POST', '/api/push/admin', { body: { endpoint: ep, test: true }, admin: 'k'.repeat(20) })).status, 200);
+    assert.equal(woke, 1);
+    assert.match((await (await call(env, 'POST', '/api/push/msg', { body: { endpoint: ep } })).json()).title, /התראות העורך/);
+  } finally { globalThis.fetch = real; }
+});
