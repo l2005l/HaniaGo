@@ -1043,7 +1043,7 @@ function tripTop(){var f=tripCard();if(!f)return '';if(S.tab==='family'||(S.tab=
  return '<button class="tcmini" data-act="tcopen">'+t+'<span>'+(n?n+' דברים לסגור · ':'')+'פתיחה</span></button>'}
 function newsCard(){if(SEENV===VERSION||S.tab!=='family')return '';return '<details class="card news"><summary><span>✨ <b>מה חדש</b> · גרסה '+VERSION+'</span><button data-act="newsok" aria-label="הבנתי, להסתיר">✕</button></summary><ul>'+WHATSNEW.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>'}
 function verLine(){return (navigator.onLine===false?'<p class="note" role="status" style="text-align:center">אין חיבור לרשת. המסלול השמור זמין, ומחירים והטבות יתעדכנו כשהחיבור יחזור.</p>':'')+'<p class="note" style="text-align:center">HaniaGo · גרסה '+VERSION+' · <a href="/d">יעדים</a> · <a href="https://hania360.com/?from=haniago" target="_blank" rel="noopener">עוד מ-Hania360</a> · <button data-act="newsshow" style="min-height:44px;border:0;background:none;padding:0 4px;color:inherit;text-decoration:underline;font-weight:400">מה חדש</button></p>'}
-function ev(e){if(EVS[e])return;EVS[e]=1;try{fetch('/api/ev',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:e}),keepalive:true}).catch(function(){})}catch(x){}}
+function ev(e){if(EVS[e]||EDUI||ADMIN)return;EVS[e]=1;try{fetch('/api/ev',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:e}),keepalive:true}).catch(function(){})}catch(x){}}
 /* a place handed over from another app (Android share sheet) or pasted as a Google Maps link */
 function readShare(){var q;try{q=new URLSearchParams(location.search)}catch(e){return}
  var qd=q.get('dest');if(qd&&DEST[qd]&&!(S.custom||{})[qd]){QDEST=qd;HASHTAB=1}
@@ -1326,7 +1326,7 @@ document.addEventListener('input',function(e){var k=e.target.dataset&&e.target.d
  if(e.target.dataset&&e.target.dataset.sug&&!S.abroad){var ql=e.target.value.trim();PLACES=ql.length<2?[]:ILP.filter(function(n){return n.indexOf(ql)>=0}).map(function(n){return{name:n,il:true}});drawSug()}
  if(e.target.dataset&&e.target.dataset.sug&&S.abroad){clearTimeout(plT);var q=e.target.value.trim();plT=setTimeout(function(){if(q.length<2){PLACES=[];drawSug();return}api('GET','/api/places?q='+encodeURIComponent(q)).then(function(j){PLACES=j.places||[];drawSug()}).catch(function(){})},300)}});
 document.addEventListener('click',function(e){var a=e.target.closest('a[data-partner]');
- if(a){api('POST','/api/click',{partner:a.dataset.partner,dest:D().n}).catch(function(){});try{localStorage.setItem('haniago_ret',JSON.stringify({tab:S.tab,pday:S.pday,y:Math.round(window.scrollY),ts:Date.now()}))}catch(x){}}
+ if(a){if(!EDUI&&!ADMIN)api('POST','/api/click',{partner:a.dataset.partner,dest:D().n}).catch(function(){});try{localStorage.setItem('haniago_ret',JSON.stringify({tab:S.tab,pday:S.pday,y:Math.round(window.scrollY),ts:Date.now()}))}catch(x){}}
  var b=e.target.closest('button[data-act]');if(!b)return;var act=b.dataset.act;
  if(act==='fbopen'){S.fbOpen=b.dataset.place;S.fbMsg='';render(1)}
  else if(act==='fbclose'){S.fbOpen='';S.fbMsg='';render(1)}
