@@ -813,6 +813,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const html = (t, type = 'text/html; charset=utf-8') => new Response(t, { headers: { 'content-type': type, 'cache-control': 'public, max-age=3600' } });
+    if (url.pathname === '/@' || url.pathname.startsWith('/@')) return Response.redirect(url.origin + '/', 301);
     if (url.pathname === '/robots.txt') return html('User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://go.hania360.com/sitemap.xml\n', 'text/plain; charset=utf-8');
     if (url.pathname === '/sitemap.xml') return html(sitemap(), 'application/xml; charset=utf-8');
     if (url.pathname === '/d' || url.pathname === '/d/') return html(indexPage());
