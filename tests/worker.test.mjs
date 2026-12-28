@@ -501,3 +501,21 @@ test('the editor phone signs up for the budget warning with the editor key only'
     assert.match((await (await call(env, 'POST', '/api/push/msg', { body: { endpoint: ep } })).json()).title, /התראות העורך/);
   } finally { globalThis.fetch = real; }
 });
+
+test('public pages: Passover pages, pages for built destinations, and the shared-trip preview', async () => {
+  const env = { DB: fakeD1() };
+  const at = Array.from({ length: 7 }, (_, i) => ({ n: 'מקום ' + i, la: 50.08 + i / 1000, lo: 14.42, who: 'all', min: 0, a: 0, c: 0, rec: 'טיפ' }));
+  env.DB.raw.prepare('INSERT INTO dests (k,json,ts) VALUES (?,?,?)').run('code:PRG', JSON.stringify({ n: 'פראג', en: 'Prague', code: 'PRG', abroad: 1, dur: 240, hotel: { n: 'h', la: 50.0755, lo: 14.4378, p: 800 }, at }), 1);
+  env.DB.raw.prepare('INSERT INTO dests (k,json,ts) VALUES (?,?,?)').run('code:XXX', JSON.stringify({ n: 'רחוק', en: 'Faraway', abroad: 1, hotel: { la: 0, lo: 0 }, at }), 1);
+  const pes = await call(env, 'GET', '/d/pesach-2027-abroad');
+  assert.equal(pes.status, 200); assert.match(await pes.text(), /13 באפריל 2027/);
+  const pr = await call(env, 'GET', '/d/prague'); assert.equal(pr.status, 200); assert.match(await pr.text(), /פראג עם ילדים/);
+  assert.equal((await call(env, 'GET', '/d/faraway')).status, 404, 'places far from the hotel are not a page');
+  assert.match(await (await call(env, 'GET', '/sitemap.xml')).text(), /\/d\/prague/);
+  env.DB.raw.prepare('INSERT INTO trips (device,state,ts) VALUES (?,?,?)').run('s:abcdefghjk', JSON.stringify({ dest: { n: 'רומא', at: [{ n: 'הקולוסיאום' }] }, date: '2027-04-14', nights: 4, ages: [40, 38, 8] }), 1);
+  const real = globalThis.fetch; globalThis.fetch = async () => new Response('{}', { status: 404 });
+  try {
+    const t = await (await call(env, 'GET', '/t/abcdefghjk')).text();
+    assert.match(t, /og:title" content="טיול לרומא · 14.4–18.4"/); assert.match(t, /עם ילד אחד: הקולוסיאום/); assert.match(t, /#view=abcdefghjk/);
+  } finally { globalThis.fetch = real; }
+});

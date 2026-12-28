@@ -3,7 +3,7 @@ import { BUILTIN } from './builtin.js';
 import { GUIDE } from './guide.js';
 
 const SITE = 'https://go.hania360.com';
-const LASTMOD = '2026-12-19';
+const LASTMOD = '2026-12-28';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slugOf = (k) => BUILTIN[k].en.toLowerCase().replace(/[^a-z]+/g, '-');
 export const PAGES = Object.fromEntries(Object.keys(BUILTIN).map((k) => [slugOf(k), k]));
@@ -87,12 +87,103 @@ function ld(k, d, slug, title, desc, small) {
     + (f.length ? j({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) : '');
 }
 
-export function indexPage() {
-  const body = `<h1>יעדים לטיול משפחתי</h1><p>לכל יעד: מקומות שמתאימים לילדים, גיל מומלץ, מה אפשר לעשות בחינם, ומסלול מוצע לכל יום.</p>${Object.entries(PAGES).map(([slug, k]) => `<div class="c"><h3><a href="/d/${slug}">${esc(BUILTIN[k].n)} עם ילדים</a></h3><p class="m">${BUILTIN[k].at.length} מקומות · ${BUILTIN[k].abroad ? 'חו״ל' : 'בארץ'}</p></div>`).join('')}<a class="b" href="/?from=page">לתכנן טיול לכל יעד אחר</a>`;
+export function indexPage(more = {}) {
+  const card = (slug, d) => `<div class="c"><h3><a href="/d/${slug}">${esc(d.n)} עם ילדים</a></h3><p class="m">${d.at.length} מקומות · ${d.abroad ? 'חו״ל' : 'בארץ'}</p></div>`;
+  const extra = Object.entries(more).sort((a, b) => a[1].n.localeCompare(b[1].n, 'he'));
+  const body = `<h1>יעדים לטיול משפחתי</h1><p>לכל יעד: מקומות שמתאימים לילדים, גיל מומלץ, מה אפשר לעשות בחינם, ומסלול מוצע לכל יום.</p><div class="c"><h3><a href="/d/pesach-2027-abroad">פסח 2027 בחו״ל עם ילדים</a> · <a href="/d/pesach-2027-israel">פסח 2027 בארץ</a></h3><p class="m">חופשת פסח: 13 עד 28 באפריל 2027</p></div>${Object.entries(PAGES).map(([slug, k]) => card(slug, BUILTIN[k])).join('')}${extra.length ? `<h2>עוד יעדים בחו״ל</h2>${extra.filter(([, d]) => d.abroad).map(([s, d]) => card(s, d)).join('')}<h2>עוד יעדים בארץ</h2>${extra.filter(([, d]) => !d.abroad).map(([s, d]) => card(s, d)).join('')}` : ''}<a class="b" href="/?from=page">לתכנן טיול לכל יעד אחר</a>`;
   return shell('יעדים לטיול משפחתי עם ילדים | HaniaGo', 'מסלולים ומקומות לטיול משפחתי בארץ ובחו״ל, לפי גיל הילדים.', '/d', body);
 }
 
-export function sitemap() {
-  const urls = ['/', '/d'].concat(Object.keys(PAGES).map((s) => '/d/' + s));
+export function sitemap(more = {}) {
+  const urls = ['/', '/d', '/d/pesach-2027-abroad', '/d/pesach-2027-israel'].concat(Object.keys(PAGES).map((s) => '/d/' + s), Object.keys(more).map((s) => '/d/' + s));
   return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${LASTMOD}</lastmod></url>`).join('') + '</urlset>';
+}
+
+/* ---- pages for destinations built by people in the app (stored in D1), only the solid ones ---- */
+const kmOf = (a, b) => { const r = Math.PI / 180, x = (b.lo - a.lo) * r * Math.cos((a.la + b.la) / 2 * r), y = (b.la - a.la) * r; return Math.sqrt(x * x + y * y) * 6371; };
+export const slugEn = (en) => String(en || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const MORE = new WeakMap();
+export function cleanBuilt(d) {
+  if (!d || !d.en || !d.hotel || !Array.isArray(d.at)) return null;
+  const lim = d.abroad ? 30 : 25, at = d.at.filter((x) => x && x.n && Number.isFinite(+x.la) && Number.isFinite(+x.lo) && kmOf(d.hotel, x) <= lim);
+  if (at.length < 6) return null;
+  return { n: d.n, en: d.en, code: d.code || '', abroad: !!d.abroad, dur: +d.dur || 0, fl: +d.fl || 0, hotelP: (d.hotel && +d.hotel.p) || 0, at: at.slice(0, 14).map((x) => ({ n: x.n, who: x.who in who ? x.who : 'all', min: +x.min || 0, a: +x.a || 0, c: +x.c || 0, rec: x.rec || '', la: +x.la, lo: +x.lo, adv: !!x.adv })) };
+}
+export async function morePages(env) {
+  const hit = MORE.get(env.DB); if (hit && Date.now() - hit.at < 10 * 60e3) return hit.v;
+  const out = {};
+  try {
+    const rows = (await env.DB.prepare("SELECT k,json FROM dests WHERE k LIKE 'code:%' OR k LIKE 'il:%'").all()).results || [];
+    for (const r of rows) {
+      let d; try { d = cleanBuilt(JSON.parse(r.json)); } catch { continue; }
+      if (!d) continue;
+      const s = slugEn(d.en); if (!s || PAGES[s] || s.startsWith('pesach')) continue;
+      if (!out[s] || out[s].at.length < d.at.length) out[s] = d;
+    }
+  } catch (e) { /* no table in tests */ }
+  MORE.set(env.DB, { v: out, at: Date.now() });
+  return out;
+}
+export function builtPage(slug, d) {
+  const nights = d.abroad ? 4 : 2, free = d.at.filter((x) => !x.a && !x.c), small = d.at.filter((x) => x.min <= 3 && x.who !== 'adults'), adv = d.at.filter((x) => x.adv);
+  const title = `${d.n} עם ילדים: מה לעשות ומסלול ל-${nights + 1} ימים`;
+  const desc = `${d.at.length} מקומות ב${d.n} לטיול משפחתי: גיל מומלץ, מה בחינם, ומסלול מוצע לכל יום.`;
+  const go = `/?from=page&dq=${encodeURIComponent(d.n)}${d.code ? '&dc=' + d.code : ''}${d.abroad ? '' : '&dil=1'}`;
+  const item = (x) => `<div class="c"><h3>${esc(x.n)}</h3><p><span class="t">${who[x.who]}</span>${x.min ? `<span class="t">מגיל ${x.min}</span>` : ''}<span class="t">${x.a || x.c ? `מבוגר כ-${nis(x.a)}${x.c ? `, ילד כ-${nis(x.c)}` : ''}` : 'כניסה חופשית'}</span>${x.adv ? '<span class="t">כדאי להזמין מראש</span>' : ''}</p>${x.rec ? `<p>${esc(x.rec)}.</p>` : ''}</div>`;
+  const days = sampleDays(d, nights);
+  const f = [];
+  if (d.abroad && d.dur) f.push([`כמה זמן הטיסה מתל אביב ל${d.n}?`, `בערך ${Math.floor(d.dur / 60)} שעות${d.dur % 60 ? ` ו-${d.dur % 60} דקות` : ''}, תלוי בחברה ובקונקשן.`]);
+  if (small.length) f.push([`מה מתאים ב${d.n} לילדים קטנים?`, small.slice(0, 5).map((x) => x.n).join(', ') + '.']);
+  if (free.length) f.push([`מה אפשר לעשות ב${d.n} בחינם?`, free.slice(0, 6).map((x) => x.n).join(', ') + '.']);
+  if (adv.length) f.push(['למה כדאי להזמין כרטיסים מראש?', adv.map((x) => x.n).join(', ') + '. בעונה עמוסה התורים שם ארוכים.']);
+  const body = `<h1>${esc(title)}</h1>
+<p>${d.abroad ? `${esc(d.n)} ליעד משפחתי בחו״ל.` : `${esc(d.n)} לחופשה קצרה בארץ.`} ריכזנו ${d.at.length} מקומות, עם הגיל שממנו כדאי להגיע ומחיר כניסה משוער.</p>
+<a class="b" href="${go}">לתכנן טיול ל${esc(d.n)} לפי הגילים שלכם</a>
+<h2>מסלול מוצע ל-${nights + 1} ימים</h2>
+<ol>${days.map((day, i) => `<li><strong>יום ${i + 1}${i === 0 ? ' (הגעה)' : i === nights ? ' (חזרה)' : ''}:</strong> ${day.map((x) => esc(x.n)).join(', ואחר כך ')}.</li>`).join('')}</ol>
+<h2>המקומות</h2>${d.at.map(item).join('')}
+${f.length ? `<h2>שאלות נפוצות</h2><div class="q">${f.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</div>` : ''}
+<p class="m">רשימת המקומות בעמוד הזה נאספה אוטומטית, והמחירים בה משוערים. לפני שנוסעים כדאי לבדוק שעות ומחירים באתר של כל מקום.</p>
+<a class="b" href="${go}">לבנות את המסלול שלכם ל${esc(d.n)}</a>
+<h2>${d.abroad ? 'יעדים מוכנים בחו״ל' : 'יעדים מוכנים בארץ'}</h2><p class="rel">${Object.entries(PAGES).filter(([, k]) => !!BUILTIN[k].abroad === d.abroad).map(([s, k]) => `<a href="/d/${s}">${esc(BUILTIN[k].n)} עם ילדים</a>`).join('')}<a href="/d">כל היעדים</a></p>`;
+  const j = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+  const ld = j({ '@context': 'https://schema.org', '@type': 'TouristDestination', name: d.n, description: desc, url: SITE + '/d/' + slug, touristType: 'משפחות עם ילדים', includesAttraction: d.at.map((x) => ({ '@type': 'TouristAttraction', name: x.n, geo: { '@type': 'GeoCoordinates', latitude: x.la, longitude: x.lo } })) })
+    + (f.length ? j({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) : '');
+  return shell(title, desc, '/d/' + slug, body, ld);
+}
+
+/* ---- Passover 2027 (school vacation 13-28.4.2027, Seder on 21.4 evening) ---- */
+export function pesachPage(kind, more = {}) {
+  const ab = kind === 'abroad', path = '/d/pesach-2027-' + kind;
+  const title = ab ? 'פסח 2027 בחו״ל עם ילדים: תאריכים, יעדים ומה לסגור עכשיו' : 'פסח 2027 בארץ עם ילדים: תאריכים, יעדים ומה כדאי לדעת';
+  const desc = ab ? 'חופשת פסח תשפ״ז: 13 עד 28 באפריל 2027. יעדים מומלצים למשפחות, מתי להזמין טיסה, ליל סדר בחו״ל ואוכל כשר לפסח.' : 'חופשת פסח תשפ״ז: 13 עד 28 באפריל 2027. יעדים מומלצים בארץ, איך להימנע מעומסים בחול המועד, ומסלולים מוכנים.';
+  const pick = (keys) => keys.map((k) => Object.entries(PAGES).find(([, x]) => x === k)).filter(Boolean).map(([s, k]) => `<a href="/d/${s}">${esc(BUILTIN[k].n)} עם ילדים</a>`);
+  const moreAb = ['prague', 'barcelona', 'paris', 'vienna', 'london', 'lisbon', 'larnaca', 'batumi'].filter((s) => more[s]).map((s) => `<a href="/d/${s}">${esc(more[s].n)} עם ילדים</a>`);
+  const go = ab ? '/?from=pesach&date=2027-04-14&nights=5' : '/?from=pesach&date=2027-04-23&nights=2&il=1';
+  const dates = `<table style="width:100%;border-collapse:collapse"><tbody>${[['יציאה לחופשה', 'יום שלישי, 13 באפריל 2027'], ['ערב פסח וליל הסדר', 'יום רביעי, 21 באפריל 2027'], ['חג ראשון', 'יום חמישי, 22 באפריל 2027'], ['חול המועד', '23 עד 27 באפריל 2027'], ['שביעי של פסח', 'יום רביעי, 28 באפריל 2027'], ['חזרה ללימודים', 'יום חמישי, 29 באפריל 2027']].map(([a, b]) => `<tr><td style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${a}</b></td><td style="padding:6px 0;border-bottom:1px solid var(--line)">${b}</td></tr>`).join('')}</tbody></table><p class="m">לפי לוח החופשות של משרד החינוך לשנת תשפ״ז. בגנים ובמסגרות פרטיות התאריכים יכולים להיות שונים.</p>`;
+  const body = ab ? `<h1>${esc(title)}</h1>
+<p>חופשת פסח היא שבועיים שלמים בלי לימודים, ולכן זו אחת התקופות העמוסות והיקרות לטוס בהן. מי שסוגר מוקדם, בדרך כלל עד סוף ינואר או פברואר, משלם פחות ומוצא יותר טיסות ישירות.</p>
+<h2>התאריכים</h2>${dates}
+<h2>שתי דרכים לחלק את החופשה</h2>
+<p><strong>לפני החג:</strong> טסים ב-13 או ב-14 באפריל וחוזרים לפני ליל הסדר ב-21 באפריל. עושים את הסדר בבית, והמחירים לפני החג נמוכים יותר מבחול המועד.</p>
+<p><strong>סדר בחו״ל:</strong> טסים לפני החג ונשארים עד אחריו. בהרבה ערים יש בית חב״ד שעורך ליל סדר פתוח לתיירים, וצריך להירשם אליו מראש. כדאי לבדוק מראש מלונות או דירות עם מטבח, וחנויות שמוכרות מוצרים כשרים לפסח.</p>
+<h2>יעדים שמתאימים לאפריל</h2>
+<p>באפריל באירופה כבר אביבי: בערך 15 עד 22 מעלות ברומא ובאתונה, וקריר יותר בבודפשט, בפראג ובווינה. זה מזג אוויר טוב לטיולי עיר עם ילדים, בלי החום של הקיץ.</p>
+<p class="rel">${pick(['rome', 'athens', 'budapest']).concat(moreAb).join('')}</p>
+<h2>מה לסגור עכשיו</h2>
+<ul><li>טיסות: זה הדבר שמתייקר הכי מהר לקראת החג.</li><li>דרכונים לילדים: לבדוק תוקף, כי הרבה מדינות דורשות דרכון בתוקף לפחות שלושה או שישה חודשים.</li><li>ליל סדר בחו״ל: הרשמה מראש בבית חב״ד או במלון שעורך סדר.</li><li>אטרקציות עם תורים ארוכים: כרטיסים מראש, כי באפריל מגיעים גם תיירים מכל אירופה לחופשת אביב.</li><li>ביטוח נסיעות וחבילת גלישה.</li></ul>
+<a class="b" href="${go}">לתכנן טיול לפסח לפי הגילים שלכם</a>
+<p class="m">רוצים להישאר בארץ? <a href="/d/pesach-2027-israel">פסח 2027 בארץ עם ילדים</a></p>`
+  : `<h1>${esc(title)}</h1>
+<p>בחול המועד פסח כל הארץ בחופש, והאתרים הפופולריים מתמלאים כבר בבוקר. עם קצת תכנון מראש אפשר ליהנות בלי לעמוד בתורים.</p>
+<h2>התאריכים</h2>${dates}
+<h2>איך להימנע מהעומסים</h2>
+<ul><li>מגיעים לאתרים עם הפתיחה, ובצהריים עוברים למקום פחות מוכר.</li><li>באתרים של רשות הטבע והגנים ובאטרקציות גדולות כדאי להזמין כניסה מראש בחול המועד. לפעמים זו חובה.</li><li>ימי החופשה לפני החג, 13 עד 20 באפריל, עמוסים פחות מחול המועד.</li><li>צימרים ומלונות לחול המועד נתפסים מוקדם. כדאי לסגור כבר עכשיו.</li><li>הרבה מסעדות ובתי קפה סגורים בפסח או מוכרים רק כשר לפסח. כדאי לבדוק לפני שיוצאים.</li></ul>
+<h2>יעדים בארץ</h2>
+<p>באפריל עדיין נעים בצפון ובמרכז, ובמדבר ובאילת כבר חם בצהריים. לטיולי מים בצפון כדאי לבדוק מראש שהמסלול פתוח.</p>
+<p class="rel">${pick(['galil', 'golan', 'jlm', 'deadsea', 'eilat', 'haifa', 'akko', 'telaviv']).join('')}</p>
+<a class="b" href="${go}">לתכנן טיול לחול המועד</a>
+<p class="m">מעדיפים לטוס? <a href="/d/pesach-2027-abroad">פסח 2027 בחו״ל עם ילדים</a></p>`;
+  const ld = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: title, description: desc, datePublished: '2026-12-28', dateModified: LASTMOD, inLanguage: 'he' }).replace(/</g, '\\u003c')}</script>`;
+  return shell(title, desc, path, body, ld);
 }

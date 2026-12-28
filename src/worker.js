@@ -2,7 +2,7 @@ import { getAccount, linkAccount, unlinkAccount, accountSummary, summaryPrefligh
 import { DESTLIST, destKey } from './destlist.js';
 import { okEndpoint, vapid, wake, subId, ilNow, dueMessage, cleanTrip, placeOn } from './push.js';
 import { listAlerts, createAlert, deleteAlert, syncEndpoint, runAlerts, takeAlertMessage } from './alerts.js';
-import { destPage, indexPage, sitemap } from './pages.js';
+import { destPage, indexPage, sitemap, morePages, builtPage, pesachPage } from './pages.js';
 import { photosApi, imgApi } from './photos.js';
 import { postStay } from './stay.js';
 // HaniaGo API. Every external data source is optional: without its key the
@@ -91,6 +91,38 @@ async function postShare(req, env) {
   const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), (x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
   await env.DB.prepare('INSERT INTO trips (device,state,ts) VALUES (?,?,?)').bind('s:' + id, body, Date.now()).run();
   return json({ id });
+}
+// A shared trip link (/t/ID) that previews well in WhatsApp: the trip's own title, places and a photo, then opens the app.
+async function tripCard(env, url) {
+  const id = url.pathname.slice(3), r = await env.DB.prepare('SELECT state FROM trips WHERE device=?').bind('s:' + id).first();
+  const to = '/#view=' + id;
+  let t = null; try { t = r && JSON.parse(r.state); } catch (e) { t = null; }
+  const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let title = 'טיול שתוכנן ב-HaniaGo', desc = 'מסלול, זמנים ועלות משוערת, מוכנים לפתיחה.', img = url.origin + '/og.jpg';
+  if (t && t.dest) {
+    const legs = Array.isArray(t.legs) && t.legs.length > 1 ? t.legs : null, names = legs ? legs.map((l) => l.dest && l.dest.n).filter(Boolean).join(', ') : t.dest.n;
+    const fmt = (iso) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ''); return m ? +m[3] + '.' + +m[2] : ''; };
+    const end = (() => { const d = new Date((t.date || '') + 'T12:00:00Z'); if (isNaN(d)) return ''; d.setUTCDate(d.getUTCDate() + (+t.nights || 0)); return fmt(d.toISOString().slice(0, 10)); })();
+    const kids = (t.ages || []).filter((a) => a < 18).length;
+    title = 'טיול ל' + names + (t.date ? ' · ' + fmt(t.date) + '–' + end : '');
+    const places = (legs ? legs.flatMap((l) => (l.dest.at || []).slice(0, 2)) : (t.dest.at || []).slice(0, 4)).map((x) => x && x.n).filter(Boolean).slice(0, 4);
+    desc = ((+t.nights || 0) + 1) + ' ימים' + (kids ? ', עם ' + (kids === 1 ? 'ילד אחד' : kids + ' ילדים') : '') + (places.length ? ': ' + places.join(', ') : '') + '. לחצו לראות את המסלול המלא.';
+    const en = (legs ? legs[0].dest.en : t.dest.en) || '';
+    if (en) img = (await wikiThumb(env, en)) || img;
+  }
+  const body = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:site_name" content="HaniaGo"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=${to}"></head><body><script>location.replace(${JSON.stringify(to)})</script><a href="${to}">${esc(title)}</a></body></html>`;
+  return new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+}
+async function wikiThumb(env, en) {
+  const k = 'wthumb:' + en.toLowerCase(), c = await cacheGet(env, k);
+  if (c) return c.u || null;
+  let u = null;
+  try {
+    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(en.replace(/ /g, '_')), { headers: { 'user-agent': 'HaniaGo/1.0 (https://go.hania360.com)' }, signal: AbortSignal.timeout(3000) });
+    if (r.ok) { const j = await r.json(); const s = (j.thumbnail && j.thumbnail.source) || (j.originalimage && j.originalimage.source) || ''; if (/^https:\/\/upload\.wikimedia\.org\//.test(s)) u = s.replace(/\/(\d+)px-/, '/1200px-'); }
+  } catch (e) { u = null; }
+  await cachePut(env, k, { u }, 30 * DAY);
+  return u;
 }
 async function getShare(req, env, url) {
   const id = str(url.searchParams.get('id'), 20); if (!/^[a-z0-9]{10}$/.test(id)) return bad('id');
@@ -815,9 +847,16 @@ export default {
     const html = (t, type = 'text/html; charset=utf-8') => new Response(t, { headers: { 'content-type': type, 'cache-control': 'public, max-age=3600' } });
     if (url.pathname === '/@' || url.pathname.startsWith('/@')) return Response.redirect(url.origin + '/', 301);
     if (url.pathname === '/robots.txt') return html('User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://go.hania360.com/sitemap.xml\n', 'text/plain; charset=utf-8');
-    if (url.pathname === '/sitemap.xml') return html(sitemap(), 'application/xml; charset=utf-8');
-    if (url.pathname === '/d' || url.pathname === '/d/') return html(indexPage());
-    if (url.pathname.startsWith('/d/')) { const pg = destPage(url.pathname.slice(3).replace(/\/$/, '')); return pg ? html(pg) : new Response('Not found', { status: 404 }); }
+    if (url.pathname === '/sitemap.xml') return html(sitemap(await morePages(env)), 'application/xml; charset=utf-8');
+    if (url.pathname === '/d' || url.pathname === '/d/') return html(indexPage(await morePages(env)));
+    if (url.pathname.startsWith('/d/')) {
+      const slug = url.pathname.slice(3).replace(/\/$/, '');
+      if (slug === 'pesach-2027-abroad' || slug === 'pesach-2027-israel') return html(pesachPage(slug.slice(12), await morePages(env)));
+      let pg = destPage(slug);
+      if (!pg) { const m = (await morePages(env))[slug]; if (m) pg = builtPage(slug, m); }
+      return pg ? html(pg) : new Response('Not found', { status: 404 });
+    }
+    if (/^\/t\/[a-z0-9]{10}$/.test(url.pathname)) return tripCard(env, url);
     if (url.pathname === '/share-in') return shareInFallback(req);
     if (url.pathname === '/admin' || url.pathname === '/admin/') return env.ASSETS ? env.ASSETS.fetch(new Request(url.origin + '/', req)) : new Response('Not found', { status: 404 });
     if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
